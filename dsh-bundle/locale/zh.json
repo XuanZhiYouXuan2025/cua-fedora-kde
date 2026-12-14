@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Cua Driver（KDE）",
+    "description": "把本机已安装的 Cua Driver 接入 DSH，用于在此 Fedora KDE Wayland 桌面上操作应用窗口。提供方只在启用本组合包时运行；启动时还会启用会话无障碍，以便读取应用窗口树。"
+  }
+}

@@ -1,0 +1,77 @@
+# 02 · 安装与构建
+
+以下命令均在桌面用户的 Wayland 会话中运行；需要 root 的步骤会明确标注。
+
+## 0. 前提检查
+
+```bash
+cat /etc/os-release             # Fedora 45 KDE Plasma Desktop Edition
+kwin_wayland --version          # 6.8.4
+qdbus6 org.kde.KWin /KWin 2>/dev/null || true
+printf '%s\n' "$WAYLAND_DISPLAY" "$DISPLAY"
+```
+
+## 1. 安装 Cua Driver 0.73.7（用户级）
+
+```bash
+# 外网 DNS 受限时使用本地代理；npmmirror 等国内镜像可直连
+export https_proxy=http://127.0.0.1:18080 http_proxy=http://127.0.0.1:18080
+curl -fsSL https://cua.ai/driver/install.sh -o /tmp/cua-install.sh
+CUA_DRIVER_RS_VERSION=0.73.7 bash /tmp/cua-install.sh --no-connect --no-test --no-modify-path
+~/.local/bin/cua-driver --version   # cua-driver 0.73.7
+~/.local/bin/cua-driver kwin-capture on
+```
+
+- 安装器写入 `~/.cua-driver/packages/releases/0.73.7-x86_64-unknown-linux-gnu/`，并建立 `~/.local/bin/cua-driver` 符号链接。
+- 未运行 `cua-driver connect`：它会修改 Claude Code/Codex/Cursor 配置，本方案只需要 DSH provider。
+- `kwin-capture on` 写 `~/.cua-driver/kwin-window-capture` 与 desktop entry；helper 尚未安装时仍可执行，但前景原始输入不可用。
+- 若需要 `portal-capture` 录制能力，见 `04-screencast-recording.md`；历史官方 0.73.7 构建不含该 feature。
+
+## 2. 构建并安装 KWin target helper
+
+helper 是 KWin effect 插件，必须与**正在运行**的 KWin 精确 ABI 匹配；它是系统级组件，无法只放在 DSH profile 内。
+
+```bash
+# 确认 dnf 不会升级正在运行的 KWin；如升级了，先注销/重新登录
+dnf --assumeno install --setopt=install_weak_deps=False \
+  kwin-devel cmake gcc-c++ extra-cmake-modules \
+  qt6-qtbase-devel qt6-qtdeclarative-devel \
+  kf6-kconfig-devel kf6-kwindowsystem-devel kf6-kglobalaccel-devel kf6-kcoreaddons-devel \
+  libdrm-devel libepoxy-devel wayland-devel libxkbcommon-devel mesa-libEGL-devel mesa-libgbm-devel
+sudo dnf install -y --setopt=install_weak_deps=False \
+  kwin-devel cmake gcc-c++ extra-cmake-modules \
+  qt6-qtbase-devel qt6-qtdeclarative-devel \
+  kf6-kconfig-devel kf6-kwindowsystem-devel kf6-kglobalaccel-devel kf6-kcoreaddons-devel \
+  libdrm-devel libepoxy-devel wayland-devel libxkbcommon-devel mesa-libEGL-devel mesa-libgbm-devel
+
+# 源码已在本仓库 kwin-helper/upstream/
+cmake -S kwin-helper/upstream -B /tmp/cua-kwin-helper-build \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build /tmp/cua-kwin-helper-build --parallel
+sudo cmake --install /tmp/cua-kwin-helper-build
+~/.local/bin/cua-driver kwin-capture on
+~/.local/bin/cua-driver kwin-capture status
+```
+
+预期状态：
+
+```text
+kwin window capture: on
+kwin helper: loaded (protocol 2), starts with KWin
+```
+
+- 安装路径为 `/usr/lib64/qt6/plugins/kwin/effects/plugins/cua_kwin_target_helper.so`。
+- `kwin-devel` 会带入匹配的构建依赖；安装前确认 dnf 不会顺带升级正在运行的 KWin。
+- KWin/Qt 升级后运行 `kwin-helper/rebuild-kwin-helper.sh` 重建；该脚本会用 `pkexec`/`sudo` 安装并重新 `kwin-capture on`。
+- 不采用 rootless + `QT_PLUGIN_PATH` 用户目录的原因：需要修改 KWin 的 systemd 服务环境并注销/重登，且非上游支持；在用户授权 root 后使用官方系统安装路径更可控。
+
+## 3. DSH 组合包
+
+见 `03-dsh-integration.md`。DSH 专用依赖只在 profile 内安装，不修改全局 npm/pnpm 配置。
+
+## 4. 更改后的重启/重新加载
+
+- DSH provider：通过 `plugin_manager install_bundle` / `dsh plugin add` 安装后动态生效；不要为了加载插件主动中断正在运行的 DSH Web 进程。
+- KWin helper：`cua-driver kwin-capture on` 通过 D-Bus 加载，无需重启 KWin。
+- Cua Driver 二进制：替换 `~/.cua-driver/packages/current` 后，新的 MCP/daemon 进程会使用新二进制；已有 MCP 子进程需要下一次重连或重启 DSH 才切换（见录制文档）。
+

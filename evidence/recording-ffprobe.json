@@ -1,0 +1,19 @@
+{
+    "streams": [
+        {
+            "codec_name": "h264",
+            "width": 2880,
+            "height": 1800,
+            "pix_fmt": "yuv420p",
+            "r_frame_rate": "10/1",
+            "avg_frame_rate": "10/1",
+            "duration": "14.700000",
+            "nb_frames": "147",
+            "nb_read_frames": "147"
+        }
+    ],
+    "format": {
+        "duration": "14.700000",
+        "size": "2883400"
+    }
+}

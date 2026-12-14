@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Cua Driver on KDE",
+    "description": "Connects the installed Cua Driver to DSH for desktop control on this Fedora KDE Wayland host. The provider runs only while this bundle is enabled; it also enables session accessibility so app window trees can be read."
+  }
+}

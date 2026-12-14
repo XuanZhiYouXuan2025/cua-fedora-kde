@@ -1,0 +1,8 @@
+{
+  "binary_version": "0.73.7",
+  "features": {
+    "portal_capture": true,
+    "portal_input": true,
+    "wayland_native": true
+  }
+}

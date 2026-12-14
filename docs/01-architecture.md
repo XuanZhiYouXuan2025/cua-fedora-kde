@@ -1,0 +1,32 @@
+# 01 · 架构与组件关系
+
+## 组件
+
+```text
+DSH (web profile, 0.3.0-rc.2)
+  └─ @local/dsh-cua-driver-linux (本地组合包, 1.0.3)
+       ├─ @deepseek-ai/dsh-computer-use           (provider registry)
+       └─ @deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp
+            └─ cua-driver mcp  (~/.local/bin/cua-driver)
+                 ├─ CUA_DRIVER_RS_ENABLE_WAYLAND=1
+                 ├─ CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only
+                 ├─ AT-SPI  -> 应用窗口树、语义动作
+                 ├─ KWin ScreenShot2 / org.kde.plasma_window_management -> 窗口/截图/激活
+                 └─ libei + xdg-desktop-portal RemoteDesktop -> 前景输入
+                         └─ KWin 输入过滤门: org.cua.KWinTarget (KWin helper, 协议 2)
+```
+
+- **Cua Driver CLI**：0.73.7，用户级安装；MCP 模式下由 DSH 启动并拥有 runtime。
+- **KWin target helper**：KWin effect 插件，导出 `org.cua.KWinTarget`，协议 2 提供输入门（只门控本驱动 libei 设备，且只放行目标窗口及 transient）。它不创建或注入输入，也不提供激活。
+- **`cua-driver kwin-capture on`**：写用户开关与 desktop entry，通过 KWin `listOfEffects` 发现 helper，写 `kwinrc` 并 `loadEffect`，无需重启 KWin。KWin 6.8 起不再检查 desktop entry 白名单（6.7 及更旧需要）。
+- **AT-SPI**：`at-spi2-core 2.62.2`；Cua 通过 D-Bus `org.a11y.Bus` 读取树。KDE 默认 `org.a11y.Status.IsEnabled=false`，必须显式启用；Cua 自身在 KDE 上使用 `is_enabled_only` 广告模式（规避缺少 `ScreenReaderEnabled` 的问题）。
+- **DSH 组合包**：只把官方提供方 npm 依赖安装到 profile 内；启动脚本内联设置 Cua 所需环境并启用会话 AT-SPI，不安装全局自启动。
+- **录制（ScreenCast）**：`start_recording(record_video:true)` 在 KDE 需要带 `portal-capture` 的 Cua 构建、ffmpeg 与 xdg-desktop-portal ScreenCast 授权；详见 `04-screencast-recording.md`。
+
+## 输入与安全边界
+
+- 原生 Wayland 下，Wayland 安全模型不允许后台向非焦点窗口注入原始输入；Cua 只在 **前景** 路由可用，目标窗口需先激活。
+- helper 输入门让 libei 事件本身绑定到目标窗口：焦点被抢走时事件被拦截并计数，调用以 `input_interrupted` 失败；无法在后台输入。
+- 纯 AT-SPI 语义动作（`element_token`、`set_value`）不需要 helper；KWin 窗口截图/激活也不需要 helper。
+- 原始输入会短暂改变焦点/指针，属于 Cua 的设计行为；执行前确认目标窗口与数据。
+
