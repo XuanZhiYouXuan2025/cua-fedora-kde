@@ -51,5 +51,4 @@
 
 ## 来源与许可
 
-第三方版本、来源与许可说明见 [SOURCE.md](SOURCE.md)。`kwin-helper/upstream/` 为 trycua/cua（tag `cua-driver-rs-v0.73.7`）的 MIT 源码副本，已附 `LICENSE.md`。
-
+本仓库原创的文档、脚本、配置与组合包采用 MIT License，见 [LICENSE](LICENSE)。`kwin-helper/upstream/` 为 trycua/cua（tag `cua-driver-rs-v0.73.7`）的 MIT 源码副本，已附其 `LICENSE.md`；其他第三方组件的许可与来源见 [SOURCE.md](SOURCE.md)。

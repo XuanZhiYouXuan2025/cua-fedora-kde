@@ -24,6 +24,7 @@
 
 ## 仓库内文件性质
 
+- 本仓库原创部分（`README.md`、`SOURCE.md`、`docs/`、`scripts/`、`dsh-bundle/`、`kwin-helper/rebuild-kwin-helper.sh` 与 `evidence/` 中自编内容）采用 MIT License，全文见 [LICENSE](LICENSE)。
 - `kwin-helper/upstream/`：trycua/cua 的 MIT 许可源码副本（保持原样，另附上游 `LICENSE.md`）。
 - `dsh-bundle/`、`scripts/`、`docs/`、`README.md`、`SOURCE.md`：适配过程中编写的配置、脚本与文档。
 - `dist/`：用 `npm pack` 生成的本地组合包；不含上游二进制。
@@ -35,4 +36,3 @@
 - KWin helper：`/usr/lib64/qt6/plugins/kwin/effects/plugins/cua_kwin_target_helper.so`。
 - KWin 配置：`~/.config/kwinrc` 的 `[Plugins] cua_kwin_target_helperEnabled=true`；desktop entry：`~/.local/share/applications/ai.cua.driver.desktop`。
 - DSH profile：`$DSH_HOME/profiles/web/`（具体位置取决于 DSH 安装布局）。
-
