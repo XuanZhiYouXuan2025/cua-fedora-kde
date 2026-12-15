@@ -13,7 +13,7 @@
 | `docs/` | 架构、安装与构建、DSH 接线、录制、验证、排障与回滚 |
 | `dsh-bundle/` | DSH 本地组合包源码（`@local/dsh-cua-driver-linux`）；`dist/` 存放可直接安装的 tarball |
 | `kwin-helper/` | Cua KWin target helper 的构建/重建脚本，以及上游 MIT 源码（`upstream/`） |
-| `scripts/` | 可复用的构建/安装脚本（含 `portal-capture` 录制构建） |
+| `scripts/` | 可复用的构建、安装与升级自检脚本（含 `portal-capture` 录制构建与 `post-upgrade-check.sh`） |
 | `dist/` | 可安装产物与 SHA256；DSH profile 的 `file:` 依赖指向这里 |
 | `evidence/` | 脱敏后的验证摘要与录制元数据 |
 
@@ -23,6 +23,7 @@
 2. 构建/安装匹配的 KWin helper 并执行 `cua-driver kwin-capture on`：见同一文档或直接运行 `kwin-helper/rebuild-kwin-helper.sh`。
 3. 安装 DSH 组合包：先在测试 profile/实例验证，再安装到日常使用的 profile，见 [docs/03-dsh-integration.md](docs/03-dsh-integration.md)。
 4. 如需 KDE ScreenCast 视频录制：按 [docs/04-screencast-recording.md](docs/04-screencast-recording.md) 构建带 `portal-capture` 的二进制并完成 portal 授权。
+5. 安装或升级后运行 `scripts/post-upgrade-check.sh` 做基础自检；文本投递回归按 [docs/05-verification.md](docs/05-verification.md) 做独立回读验证。
 
 ## 已验证能力
 
@@ -30,13 +31,22 @@
 - 窗口发现、KWin ScreenShot2 窗口截图、AT-SPI 窗口树与语义操作。
 - DSH 官方 Cua Driver MCP 提供方通过本仓库组合包在 DSH web profile 中激活，`health_report: overall ok`。
 - 录制能力在 0.73.7 的本地 `portal-capture` 构建上实测：14.7 秒、H.264、2880×1800、10 fps、147 帧，`ffmpeg -f null -` 解码通过；详见 `docs/05-verification.md`。
+- 注意：以上是 0.73.7 基线的可用路径，不代表所有前景输入都可靠；见下方 #9638 与 [docs/05-verification.md](docs/05-verification.md)。
 
 ## 主要限制
 
 - KDE/KWin 在 Cua 官方支持表中为 **Experimental**；helper 与运行中的 KWin ABI 精确绑定，KWin/Qt 升级后必须重建。
-- 在 at-spi2-core 2.62.2 中已没有 `ScreenReaderEnabled`；DSH 组合包固定使用 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 并在启动时置 `IsEnabled=true`。
+- 在 at-spi2-core 2.62.2 中已没有 `ScreenReaderEnabled`；DSH 组合包固定使用 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 并在启动时置 `IsEnabled=true`（上游 #9617 已由 PR #9624 修复，但 0.73.7 发布未包含；升级并验证后再考虑移除该覆盖）。
 - 原生 Wayland 路径必须设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1`（DSH 组合包已内置）。
 - KWin 6.8 的 `ei_text` 不通过 helper input gate；armed 时非 ASCII/多布局文本可能被拒绝，可改用 `set_value` 或剪贴板。
+- **前景 `type_text` 间歇静默丢字（上游 #9638，open）**：KWin 6.8 + Cua 0.73.7 下，`delivery_mode: "foreground"` 的短 ASCII `type_text` 也可能返回成功（`Typed N character(s) (via libei)`，`effect: unverifiable`）但字符未进入目标窗口；活动窗口切换和焦点恢复仍可能正常。关键文本应优先走 AT-SPI 语义操作（如 `set_value`）或剪贴板，或在每次写入后用 `get_window_state`/截图独立回读；不要只信调用成功。详见 <https://github.com/trycua/cua/issues/9638>。
+
+## 上游跟踪
+
+- DSH Discussion #15637（KDE Wayland 方案与社区实测）：<https://github.com/deepseek-ai/deepseek-harness/discussions/15637>
+- Cua #9617（`at-spi2-core 2.62` 的 `ScreenReaderEnabled` 兼容；已由 PR #9624 修复，0.73.7 发布未包含）：<https://github.com/trycua/cua/issues/9617>
+- Cua #9618（Linux 官方发布提供 `portal-capture` 构建或文档；open）：<https://github.com/trycua/cua/issues/9618>
+- Cua #9638（KWin 前景 `type_text` 间歇静默丢字；open；含裁剪帧与脱敏试验日志评论）：<https://github.com/trycua/cua/issues/9638>
 
 ## 录制（KDE ScreenCast）
 

@@ -45,8 +45,24 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 - 录制 14.7 秒后 `cua-driver recording stop`；`ffprobe -count_frames`：`h264`、`2880×1800`、`yuv420p`、`10/1` fps、`147` 帧、时长 `14.7s`；`ffmpeg -f null -` 完整解码通过（`decode_ok`）。
 - 录制产物与原始桌面截图仅用于本地验证，不随仓库分发；仓库只保存不含画面内容的元数据（见 `evidence/`）。
 
+## 上游未决问题与已知回归（截至 2026-12-15）
+
+| 上游条目 | 状态 | 对本仓库的影响 / 处理 |
+|---|---|---|
+| Cua #9617 + PR #9624 | 已修复并关闭；0.73.7 发布未包含 | 继续使用 `is_enabled_only` 与 gdbus 置位；升级 Cua 后验证并考虑移除该覆盖 |
+| Cua #9618 | open | 官方 0.73.7 Linux 二进制仍缺 `portal-capture`；录制继续使用本地构建 |
+| Cua #9638 | open | KWin 下 `delivery_mode: foreground` 的 `type_text` 可能返回成功但静默丢失短 ASCII 文本；关键文本走语义路径/剪贴板，或每次独立回读；不要以调用成功作为证明 |
+| DSH #15637 | 社区讨论，无官方结论 | KDE Wayland 方案上下文与实测记录 |
+
+## 升级后快速自检
+
+- 先运行 `scripts/post-upgrade-check.sh`（只读检查：Cua 版本、KWin helper 加载与 protocol 2、AT-SPI 可用、临时 daemon 的 `health_report`）。该脚本**不测试文本投递**。
+- 文本投递回归（KWrite + 独立回读）：打开 KWrite，写入 `base:A0-` 并点击编辑区使其取得输入焦点，然后切换到另一个窗口，使 KWrite 保持非活动；用 `delivery_mode: "foreground"` 的 `type_text` 发送多个不同的 3 字符 ASCII token（如 `R1-`、`R2-`…），每次等待约 0.5 秒后用 `get_window_state` 回读文本并（建议）录屏/截图核对；确认每个 token 都出现，且活动窗口与焦点恢复。任何“调用成功但文本缺失”都按 #9638 处理，不要只凭成功返回放行。`scripts/post-upgrade-check.sh` 不覆盖该步骤。
+- 升级 KWin/Qt 后先运行 `kwin-helper/rebuild-kwin-helper.sh`，再确认 helper protocol 2。
+- 升级 DSH/provider 时核对版本匹配（provider 不要盲装 npm `latest`）；升级后检查 profile 的 `file:` 依赖与 CUA MCP 子进程是否已更新。
+
 ## 复现注意
 
 - 组合包版本 1.0.3；profile 的 `file:` 依赖必须指向 tarball 的持久路径。
+- 当前已知限制与上游链接集中列在 README 的“上游跟踪”和本文件的“上游未决问题与已知回归”；升级后不要沿用旧结论，请重新自检。
 - 所有截图和验证输出只用于确认功能，不应包含个人桌面或其他应用内容。
-

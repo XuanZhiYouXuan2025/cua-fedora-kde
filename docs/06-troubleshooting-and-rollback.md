@@ -35,7 +35,13 @@
 - 视频录制需要带 `portal-capture` 的构建、ffmpeg、xdg-desktop-portal ScreenCast 授权和用户选择显示器；细节与失败排查见 `04-screencast-recording.md`。
 - 若 portal PermissionStore 中有 screenshot 的 Deny，`kwin-capture on` 可能保持关闭；需要用户授权或清理 Deny（`cua-driver kwin-capture on --override-portal-deny` 是显式覆盖选项，慎用）。
 
-### 6. `kwin-capture off` 被拒绝
+### 6. `type_text` 报告成功但目标文本未出现（上游 #9638）
+
+- 现象：`delivery_mode: "foreground"` 的 `type_text` 返回 `Typed N character(s) (via libei)`（`effect: "unverifiable"`），但目标窗口文本没有变化；通常没有 `input_interrupted`。KWin 6.8 + Cua 0.73.7 上短 ASCII 也会发生，属于上游 <https://github.com/trycua/cua/issues/9638>，不是布局拒绝。
+- 与 `foreground_unavailable` 区分：后者通常是 helper/input gate 未加载、目标窗口无效或当前布局没有对应键（尤其 `ei_text` 不经过 gate 时的非 ASCII 文本）；按第 5 节与 [05-verification.md](05-verification.md) 检查。
+- 缓解：关键文本优先用 AT-SPI 语义操作（如 `set_value`）或剪贴板粘贴；必须走前景键盘输入时，每次写入后用 `get_window_state`（或截图/录屏）独立回读并重试/报错，不要只信调用成功；升级 Cua 后按 [05-verification.md](05-verification.md) 回归。
+
+### 7. `kwin-capture off` 被拒绝
 
 - 如果有 helper input gate 正在使用（操作中），先等待操作结束；`off` 会先 `CloseInput`，成功后才卸载与删配置。
 
@@ -82,5 +88,4 @@ gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus \
 ## 上游已知边界
 
 - KWin helper 协议 2 只服务前景窗口定向输入；不支持后台原始输入；`ei_text` 不经门控。
-- KDE/KWin 仍是 Experimental；上游 issue 中记录的输入门竞态/多布局问题在 0.73.7 中未全部修复，升级 Cua 后需重新验证。
-
+- KDE/KWin 仍是 Experimental。上游跟踪：<https://github.com/deepseek-ai/deepseek-harness/discussions/15637>（DSH #15637）、<https://github.com/trycua/cua/issues/9617>（Cua #9617，已由 PR #9624 修复，0.73.7 发布未包含）、<https://github.com/trycua/cua/issues/9618>（Cua #9618，open）、<https://github.com/trycua/cua/issues/9638>（Cua #9638，KWin 前景 `type_text` 静默丢失，open）。升级 Cua/KWin 后按 [05-verification.md](05-verification.md) 重新验证，不要假定旧问题已消失。

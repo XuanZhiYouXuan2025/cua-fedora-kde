@@ -4,12 +4,14 @@
 
 - 名称：`@local/dsh-cua-driver-linux`，当前版本 **1.0.3**（源码 `dsh-bundle/`，可安装包 `dist/local-dsh-cua-driver-linux-1.0.3.tgz`）。
 - 依赖：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.2`（只安装在 profile 的 `node_modules`）。
+- 版本注意：npm 上该 provider 的 `latest` 标签当前为 `0.1.6-alpha.1`；不要直接替换 `latest`。本仓库固定 `0.3.0-rc.2` 与当前 DSH 版本匹配，升级时一并验证并提供方版本。详见 [05-verification.md](05-verification.md)。
 - 插入两行：`@deepseek-ai/dsh-computer-use`（provider 注册）与官方 MCP 提供方。
 - 启动方式：provider 的 `command` 是 `/bin/bash -c`，在 MCP 子进程内：
   1. 通过 gdbus 将 `org.a11y.Status.IsEnabled` 置 true；
   2. `CUA_DRIVER_RS_ENABLE_WAYLAND=1`；
   3. `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only`；
   4. `exec "$HOME/.local/bin/cua-driver" mcp`。
+- 无障碍覆盖说明：Cua 0.73.7 需要 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 并在启动时置 `IsEnabled=true`；上游 #9617 已由 PR #9624 修复但尚未进入 0.73.7 发布。升级 Cua 后先按 [05-verification.md](05-verification.md) 验证，再决定是否移除该变量与 gdbus 置位步骤。
 
 ## 安装与升级
 
@@ -42,6 +44,7 @@ start_script plugin --profile web add "$TGZ" --registry=https://registry.npmmirr
 ```
 
 - 查看 MCP 子进程环境以确认 native Wayland 路由与 a11y 广告模式生效。
+- 升级 Cua/KWin/DSH 后先运行 `scripts/post-upgrade-check.sh`（基础自检），再按 [05-verification.md](05-verification.md) 做一次带回读的前景文本回归（针对 #9638）。
 - 验证无误后再删除旧的 profile 备份。
 
 ## 回滚
@@ -55,4 +58,3 @@ start_script plugin --profile web remove @local/dsh-cua-driver-linux
 ```
 
 移除或恢复安装前备份后，重启对应的 DSH 会话/Web 进程；确认 `cua-driver mcp` 子进程消失，新会话的工具列表不再包含 `mcp__cua-driver-mcp__*`。
-
