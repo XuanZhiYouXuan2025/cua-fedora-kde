@@ -1,0 +1,17 @@
+group,trial,token,tool_exit,tool_result,text_present,physical_pointer_moved,active_window_sequence,call_seconds,recording_relative_start_s
+user-moving,1,R1-,0,Typed 3 character(s) (via libei).,yes,yes,firefox-dev -> org.kde.kwrite -> firefox-dev,0.536,1.46
+user-moving,2,R2-,0,Typed 3 character(s) (via libei).,yes,yes,firefox-dev -> org.kde.kwrite -> firefox-dev,0.513,3.844
+user-moving,3,R3-,0,Typed 3 character(s) (via libei).,no,yes,firefox-dev -> org.kde.kwrite -> firefox-dev,0.45,6.238
+user-moving,4,R4-,0,Typed 3 character(s) (via libei).,yes,yes,firefox-dev -> org.kde.kwrite -> firefox-dev,0.528,8.604
+user-moving,5,R5-,0,Typed 3 character(s) (via libei).,yes,yes,firefox-dev -> org.kde.kwrite -> firefox-dev,0.509,10.973
+user-moving,6,R6-,0,Typed 3 character(s) (via libei).,yes,yes,firefox-dev -> org.kde.kwrite -> firefox-dev,0.507,13.348
+user-moving,7,R7-,0,Typed 3 character(s) (via libei).,yes,yes,firefox-dev -> org.kde.kwrite -> firefox-dev,0.534,15.746
+user-moving,8,R8-,0,Typed 3 character(s) (via libei).,yes,yes,firefox-dev -> org.kde.kwrite -> firefox-dev,0.556,18.088
+no-user-input,1,S1-,0,Typed 3 character(s) (via libei).,no,no,firefox-dev -> org.kde.kwrite -> firefox-dev,0.489,1.429
+no-user-input,2,S2-,0,Typed 3 character(s) (via libei).,yes,no,firefox-dev -> org.kde.kwrite -> firefox-dev,0.553,3.756
+no-user-input,3,S3-,0,Typed 3 character(s) (via libei).,yes,no,firefox-dev -> org.kde.kwrite -> firefox-dev,0.546,6.134
+no-user-input,4,S4-,0,Typed 3 character(s) (via libei).,yes,no,firefox-dev -> org.kde.kwrite -> firefox-dev,0.525,8.583
+no-user-input,5,S5-,0,Typed 3 character(s) (via libei).,yes,no,firefox-dev -> org.kde.kwrite -> firefox-dev,0.532,10.933
+no-user-input,6,S6-,0,Typed 3 character(s) (via libei).,no,no,firefox-dev -> org.kde.kwrite -> firefox-dev,0.438,13.298
+no-user-input,7,S7-,0,Typed 3 character(s) (via libei).,yes,no,firefox-dev -> org.kde.kwrite -> firefox-dev,0.504,15.556
+no-user-input,8,S8-,0,Typed 3 character(s) (via libei).,yes,no,firefox-dev -> org.kde.kwrite -> firefox-dev,0.476,17.95
