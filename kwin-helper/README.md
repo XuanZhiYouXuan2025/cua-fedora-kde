@@ -2,8 +2,8 @@
 
 这里包含 Cua KWin target helper（`cua_kwin_target_helper.so`）的上游源码与重建脚本。
 
-- `upstream/`：trycua/cua tag `cua-driver-rs-v0.73.7` 的 `libs/cua-driver/kwin-target-helper` 源码副本（MIT，见 `upstream/LICENSE.md`）。
-- `rebuild-kwin-helper.sh`：按当前系统 KWin 重新构建、安装并执行 `cua-driver kwin-capture on`。
+- `upstream/`：trycua/cua tag `cua-driver-rs-v0.76.3` 的 `libs/cua-driver/kwin-target-helper` 源码副本（MIT，见 `upstream/LICENSE.md`；含上游 `tests/`）。
+- `rebuild-kwin-helper.sh`：先比较运行中 KWin、已安装 `kwin` 与 `kwin-devel` 版本，三者不一致时拒绝构建（`--force` 可覆盖）；通过后构建、安装并执行 `cua-driver kwin-capture on`。`--uninstall` 委托上游卸载脚本。
 
 ## 为什么需要它
 
@@ -33,14 +33,14 @@ sudo cmake --install /tmp/cua-kwin-helper-build   # 或使用 pkexec
 ~/.local/bin/cua-driver kwin-capture status
 ```
 
-预期：`kwin helper: loaded (protocol 2), starts with KWin`。KWin 升级后运行 `./rebuild-kwin-helper.sh`；若 `dnf` 升级了磁盘上的 KWin 而当前会话仍是旧进程，需要注销/重登后再执行 `kwin-capture on`。
+预期：`kwin helper: loaded (protocol 2), starts with KWin`。KWin 升级后运行 `./rebuild-kwin-helper.sh`；若 `dnf` 升级了磁盘上的 KWin 而当前会话仍是旧进程，脚本会检测到版本不一致并拒绝构建，此时需要注销/重登后再执行。
 
 ## 回滚
 
 ```bash
-~/.local/bin/cua-driver kwin-capture off
-sudo rm -f /usr/lib64/qt6/plugins/kwin/effects/plugins/cua_kwin_target_helper.so
+scripts/uninstall-kwin-helper.sh --dry-run   # 先查看动作
+scripts/uninstall-kwin-helper.sh            # 关闭 kwin-capture 并移除 helper
 ```
 
-不要只删除 `.so` 而不先 `off`，否则会留下 `kwinrc` 自启键与已加载模块。
+等价手工命令是 `cua-driver kwin-capture off` 后删除 `/usr/lib64/qt6/plugins/kwin/effects/plugins/cua_kwin_target_helper.so`。不要只删除 `.so` 而不先 `off`，否则会留下 `kwinrc` 自启键与已加载模块。
 

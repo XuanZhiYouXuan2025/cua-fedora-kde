@@ -1,22 +1,38 @@
 #!/usr/bin/env bash
-# Build Cua Driver 0.73.7 with portal-input + portal-capture in a rootless
-# Fedora 45 container. No host packages or Rust toolchain are changed.
-# Requirements on host: podman 6.x, curl, tar; ~20 GB free for build cache.
+# Build Cua Driver with portal-input + portal-capture in a rootless Fedora 45 container.
+# No host packages or Rust toolchain are changed.
+# Requirements on host: podman, curl, tar; ~20 GB free for build cache.
 # Network: set http_proxy/https_proxy/HTTP_PROXY/HTTPS_PROXY as needed; the
 # container uses --network=host so a proxy on 127.0.0.1 is reachable.
+# Versions come from versions.env (environment variables can override them).
 set -euo pipefail
 
-VERSION="${CUA_VERSION:-0.73.7}"
-TAG="cua-driver-rs-v${VERSION}"
-COMMIT="${CUA_DRIVER_GIT_SHA:-fb3fb6b9a05ac64c9a3775e226814aab2718a0c9}"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=scripts/lib/common.sh
+. "$root/scripts/lib/common.sh"
+load_versions
+
+VERSION="${CUA_VERSION}"
+TAG="${CUA_RELEASE_TAG}"
+COMMIT="${CUA_GIT_SHA}"
 IMAGE="${CUA_BUILD_IMAGE:-registry.fedoraproject.org/fedora:45}"
-BASE="${CUA_BUILD_DIR:-$HOME/.cache/cua-portal-build}"
+# Per-version cache so upgrading never reuses another release's source/target.
+BASE="${CUA_BUILD_DIR:-$HOME/.cache/cua-portal-build/$VERSION}"
 SRC="$BASE/src"
 TARGET="$BASE/target"
 
-if ! command -v podman >/dev/null; then
-  echo "podman is required" >&2; exit 1
+command -v podman >/dev/null || die "podman is required"
+command -v curl >/dev/null || die "curl is required"
+
+if command -v git >/dev/null 2>&1; then
+  remote_sha="$(git ls-remote "https://github.com/trycua/cua.git" "refs/tags/$TAG" "refs/tags/$TAG^{}" 2>/dev/null | awk 'END {print $1}')"
+  [ -n "$remote_sha" ] || die "cannot resolve upstream tag $TAG"
+  [ "$remote_sha" = "$COMMIT" ] || die "upstream tag $TAG resolves to $remote_sha, expected $COMMIT (fix versions.env or CUA_GIT_SHA)"
+  info "verified tag $TAG -> $COMMIT"
+else
+  warn "git not found; skipping tag-to-commit verification for $TAG"
 fi
+
 if [ ! -f "$SRC/libs/cua-driver/rust/Cargo.toml" ]; then
   mkdir -p "$SRC"
   TAR="$BASE/cua-${TAG}.tar.gz"
@@ -51,6 +67,10 @@ podman run --rm --network=host --security-opt label=disable \
       --features cua-driver/portal-input,cua-driver/portal-capture
   '
 
-echo "built: $TARGET/release/cua-driver"
-ls -lh "$TARGET/release/cua-driver"
-echo "verify features with: $TARGET/release/cua-driver manifest"
+BIN="$TARGET/release/cua-driver"
+[ -x "$BIN" ] || die "build did not produce $BIN"
+"$BIN" --version | head -1 | grep -q "cua-driver $VERSION" || die "built binary is not version $VERSION"
+"$BIN" manifest | python3 -c 'import json,sys; d=json.load(sys.stdin); f=d.get("features",{}); assert f.get("portal_capture") is True and f.get("portal_input") is True and f.get("wayland_native") is True, f' || die "built binary lacks portal_capture/portal_input/wayland_native"
+echo "built: $BIN"
+ls -lh "$BIN"
+sha256sum "$BIN"

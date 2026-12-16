@@ -3,6 +3,15 @@
 - 验证环境：Fedora 45 KDE Plasma 6.8.4，KWin 6.8.4，Wayland（XWayland 兼容），at-spi2-core 2.62.2，DSH 0.3.0-rc.2（组合包 1.0.3 初始验证）与 DSH 0.3.0-rc.3（组合包 1.0.4 复验，2026-12-16）。
 - 本仓库只保留不含账户、路径或原始桌面画面的验证摘要；`evidence/` 下的文件为脱敏后的结果。
 
+## 2026-12-16 Cua 0.76.3 预验证（当前基线）
+
+- 当前基线由 `versions.env` 定义：Cua Driver **0.76.3**（tag `cua-driver-rs-v0.76.3`，commit `c41cbc0c629bcf7eafea959a6ed4919b9717eecf`）、DSH 0.3.0-rc.3、provider 0.3.0-rc.3、组合包 **1.1.0**。
+- 临时解压官方 0.76.3 Linux binary 验证 `manifest`：`wayland_native=true, portal_input=true, portal_capture=false`（官方 Linux 仍缺录制 feature，#9618 open）。
+- AT-SPI 预验证：把 `org.a11y.Status.IsEnabled` 先置 `false`，在未设置 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE`、未执行 gdbus 置位的条件下启动临时隔离 0.76.3 daemon；daemon 将 `IsEnabled` 自动置回 `true`，`health_report: overall ok`（PR #9624/#9617 修复验证）。测试后已停止 daemon 并清理临时目录。
+- helper 源码对比：0.76.3 与 0.73.7 的 `kwin_target_helper.cpp` 内容相同；`README.md`/`tests/` 有更新，仓库已同步新副本。helper protocol 仍为 2。
+- 组合包：`dist/local-dsh-cua-driver-linux-1.1.0.tgz` + SHA256 已生成；`cordis.patch.yml` 移除 `is_enabled_only` 与 gdbus 置位；`scripts/check-versions.sh` 校验通过。
+- 0.76.3 完整真实桌面/录制回归（含 KCalc、#9638 回读、录制）仍需在升级后的主机按本文与 docs/04 执行。
+
 ## 基础诊断
 
 ```bash
@@ -49,16 +58,16 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 
 | 上游条目 | 状态 | 对本仓库的影响 / 处理 |
 |---|---|---|
-| Cua #9617 + PR #9624 | 已修复并关闭；0.73.7 发布未包含 | 继续使用 `is_enabled_only` 与 gdbus 置位；升级 Cua 后验证并考虑移除该覆盖 |
-| Cua #9618 | open | 官方 0.73.7 Linux 二进制仍缺 `portal-capture`；录制继续使用本地构建 |
-| Cua #9638 | open | KWin 下 `delivery_mode: foreground` 的 `type_text` 可能返回成功但静默丢失短 ASCII 文本；关键文本走语义路径/剪贴板，或每次独立回读；不要以调用成功作为证明 |
+| Cua #9617 + PR #9624 | 已修复并关闭；**0.76.1+ 已包含** | 0.76.3 + 组合包 1.1.0 已移除 `is_enabled_only`/gdbus workaround（临时 0.76.3 验证通过）；旧 0.73.7 继续用组合包 1.0.4 |
+| Cua #9618 | open | 官方 0.76.3 Linux 二进制仍缺 `portal-capture`（实测 `portal_capture=false`）；录制继续使用本地构建 |
+| Cua #9638 | open | KWin 下 `delivery_mode: foreground` 的 `type_text` 可能返回成功但静默丢失短 ASCII 文本；0.76.3 上 issue 仍 open，关键文本走语义路径/剪贴板，或每次独立回读；不要以调用成功作为证明 |
 | DSH #15637 | 社区讨论，无官方结论 | KDE Wayland 方案上下文与实测记录 |
 
 ## 升级后快速自检
 
-- 先运行 `scripts/post-upgrade-check.sh`（只读检查：Cua 版本、KWin helper 加载与 protocol 2、AT-SPI 可用、临时 daemon 的 `health_report`）。该脚本**不测试文本投递**。
+- 先运行 `scripts/post-upgrade-check.sh --strict`（检查：Cua 版本与 manifest、运行中 KWin/`kwin-devel` 版本、KWin helper 加载与 protocol 2、AT-SPI 可用、临时 daemon 的 `health_report`）；录制构建加 `--recording`（要求 `portal_capture` 与带 libx264 的 ffmpeg）。该脚本**不测试文本投递**。
 - 文本投递回归（KWrite + 独立回读）：打开 KWrite，写入 `base:A0-` 并点击编辑区使其取得输入焦点，然后切换到另一个窗口，使 KWrite 保持非活动；用 `delivery_mode: "foreground"` 的 `type_text` 发送多个不同的 3 字符 ASCII token（如 `R1-`、`R2-`…），每次等待约 0.5 秒后用 `get_window_state` 回读文本并（建议）录屏/截图核对；确认每个 token 都出现，且活动窗口与焦点恢复。任何“调用成功但文本缺失”都按 #9638 处理，不要只凭成功返回放行。`scripts/post-upgrade-check.sh` 不覆盖该步骤。
-- 升级 KWin/Qt 后先运行 `kwin-helper/rebuild-kwin-helper.sh`，再确认 helper protocol 2。
+- 升级 KWin/Qt 后先注销/重新登录，再运行 `kwin-helper/rebuild-kwin-helper.sh`（脚本会在运行中 KWin 与 `kwin`/`kwin-devel` 不一致时拒绝构建，除非 `--force`），确认 helper protocol 2。
 - 升级 DSH/provider 时核对版本匹配（provider 不要盲装 npm `latest`）；升级后检查 profile 的 `file:` 依赖与 CUA MCP 子进程是否已更新。
 
 ## DSH 0.3.0-rc.3 复验（2026-12-16）
@@ -70,6 +79,6 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 
 ## 复现注意
 
-- 组合包版本 1.0.4（DSH 0.3.0-rc.3；1.0.3 保留用于 DSH 0.3.0-rc.2）；profile 的 `file:` 依赖必须指向 tarball 的持久路径。
+- 组合包版本 **1.1.0**（Cua 0.76.3；**旧 1.0.4 用于 Cua 0.73.7**；1.0.3 用于 DSH 0.3.0-rc.2）；profile 的 `file:` 依赖必须指向 tarball 的持久路径。
 - 当前已知限制与上游链接集中列在 README 的“上游跟踪”和本文件的“上游未决问题与已知回归”；升级后不要沿用旧结论，请重新自检。
 - 所有截图和验证输出只用于确认功能，不应包含个人桌面或其他应用内容。
