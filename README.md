@@ -33,7 +33,7 @@
 
 - **0.73.7 历史基线**：KCalc 前景操作（`6×7=42`）、窗口发现、KWin ScreenShot2 窗口截图、AT-SPI 语义操作、DSH 0.3.0-rc.2/rc.3 + 组合包 1.0.3/1.0.4，以及本地 `portal-capture` 录制（14.7s、H.264、2880×1800、10 fps、147 帧、完整解码）——详见 [docs/05-verification.md](docs/05-verification.md) 与 `evidence/`。
 - **0.76.3 预验证（2026-12-16）**：官方 Linux 二进制 `cua-driver 0.76.3` 的 manifest 为 `wayland_native=true, portal_input=true, portal_capture=false`；在临时隔离 daemon 中把 `org.a11y.Status.IsEnabled` 先置 `false`，不设置 A11Y 环境变量、不执行 gdbus workaround 启动 0.76.3，daemon 会自动把 `IsEnabled` 置为 `true`，`health_report: overall ok`（PR #9624）。
-- **0.76.3 完整桌面/录制回归**：本版本仓库提供基线、脚本与组合包 1.1.0；升级后的完整真实桌面/录制回归按 `docs/05` 执行（0.76.3 官方 Linux 仍缺 `portal-capture`，录制需按 `docs/04` 本地构建）。
+- **0.76.3 实际迁移与回归（2026-12-16）**：已构建并安装 `0.76.3` portal-capture，测试实例与主实例的 web profile 均升级到组合包 1.1.0，主实例新 MCP 健康检查 `ok`；录制回归通过（H.264、2880×1800、10 fps、15 帧、1.5s，完整解码）；KWrite 前景文本回读 3/4，确认 **#9638 在 0.76.3 仍未消失**。详见 `docs/05-verification.md` 与 `evidence/verification-0.76.3.md`。
 - 注意：可用路径不代表所有前景输入都可靠；见下方 #9638 与 [docs/05-verification.md](docs/05-verification.md)。
 
 ## 主要限制

@@ -10,7 +10,16 @@
 - AT-SPI 预验证：把 `org.a11y.Status.IsEnabled` 先置 `false`，在未设置 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE`、未执行 gdbus 置位的条件下启动临时隔离 0.76.3 daemon；daemon 将 `IsEnabled` 自动置回 `true`，`health_report: overall ok`（PR #9624/#9617 修复验证）。测试后已停止 daemon 并清理临时目录。
 - helper 源码对比：0.76.3 与 0.73.7 的 `kwin_target_helper.cpp` 内容相同；`README.md`/`tests/` 有更新，仓库已同步新副本。helper protocol 仍为 2。
 - 组合包：`dist/local-dsh-cua-driver-linux-1.1.0.tgz` + SHA256 已生成；`cordis.patch.yml` 移除 `is_enabled_only` 与 gdbus 置位；`scripts/check-versions.sh` 校验通过。
-- 0.76.3 完整真实桌面/录制回归（含 KCalc、#9638 回读、录制）仍需在升级后的主机按本文与 docs/04 执行。
+- 0.76.3 完整真实桌面/录制回归（含 KCalc、#9638 回读、录制）已在升级后的主机执行，见下节“实际迁移与回归”。
+
+## 2026-12-16 0.76.3 实际迁移与回归（已完成）
+
+- 0.76.3 portal-capture 构建产物通过 `scripts/post-upgrade-check.sh --strict --recording`；官方目录与 portal-capture 目录并存，旧 0.73.7 目录保留用于回滚。
+- 隔离测试实例的 web profile 已安装组合包 1.1.0；测试 Web 启动并派生 0.76.3 portal-capture 的 `cua-driver mcp` 子进程，环境仅含 `CUA_DRIVER_RS_ENABLE_WAYLAND=1`，无旧 A11Y workaround；验证后已停止。
+- 主力实例通过 `plugin_manager install_bundle` 安装 1.1.0（`applied`），新 0.76.3 MCP 子进程健康检查为 `ok`，`binary_version=0.76.3`；旧 0.73.7 MCP 子进程已退出。
+- KWrite 前景文本回读回归：`delivery_mode: foreground` 发送 4 个 3 字符 token，回读 3/4（`R2-` 丢失），确认 **#9638 在 0.76.3 仍未消失**；继续执行“不要只信成功、每次回读/优先语义写入”的纪律。
+- 录制回归：0.76.3 portal-capture 的 `start_recording(record_video:true)`/`stop_recording` 成功，H.264、2880×1800、`yuv420p`、10 fps、15 帧、1.5s，完整解码通过；原始录像已删除。
+- 详细脱敏结果见 [evidence/verification-0.76.3.md](evidence/verification-0.76.3.md)。
 
 ## 基础诊断
 

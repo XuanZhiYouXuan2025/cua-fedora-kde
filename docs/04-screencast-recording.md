@@ -26,10 +26,10 @@ scripts/build-portal-driver.sh
 
 脚本行为：
 
-1. 读取 `versions.env`；必要时从 `codeload.github.com` 下载 tag `cua-driver-rs-v0.76.3`（commit `c41cbc0c629bcf7eafea959a6ed4919b9717eecf`），解出 `libs/cua-driver`、`libs/cua` 与 `libs/images`（telemetry 的 build.rs 需要 `sandbox-images.json`）。脚本先用 `git ls-remote` 校验 tag 指向的 commit 与 `CUA_GIT_SHA` 一致。
-2. 用 `registry.fedoraproject.org/fedora:45` 启动 rootless 容器，挂载源码与 `$HOME/.cache/cua-portal-build/0.76.3`；SELinux 下用 `--security-opt label=disable` 避免挂载标签问题。
+1. 读取 `versions.env`；先用 `git ls-remote` 校验 tag `cua-driver-rs-v0.76.3` 指向的 commit 与 `CUA_GIT_SHA` 一致。没有缓存时，用 `git clone --depth 1 --filter=blob:none --no-checkout --branch <tag>` + `git sparse-checkout set libs/cua-driver libs/cua libs/images` 只取所需目录（整仓 tar 约数百 MB，下载过慢），checkout 后校验 HEAD 等于 commit。宿主因此需要 `podman` 与 `git`。
+2. 用 `registry.fedoraproject.org/fedora:45` 启动 rootless 容器，挂载源码与 `$HOME/.cache/cua-portal-build/0.76.3`；SELinux 下用 `--security-opt label=disable` 避免挂载标签问题。容器内默认使用清华 Fedora 45/x86_64 镜像与 rsproxy crates 镜像（官方 metalink 在部分网络下很慢）；可用 `CUA_DNF_MIRROR_BASE` / `CUA_CARGO_REGISTRY` 覆盖。
 3. 容器内 `dnf install`：`git gcc gcc-c++ make pkgconf-pkg-config pkgconf clang rust cargo pipewire-devel wayland-devel libxkbcommon-devel libX11-devel libXi-devel libXtst-devel libXext-devel ca-certificates curl`。实际构建使用 Fedora 45 仓库的 Rust/Cargo 1.100.0（上游 CI 固定 1.97.1；两者均满足源码 `rust-version = 1.95` 基线；如严格复刻 CI，可在容器内改用 rustup 1.97.1）。
-4. 设置 `CUA_DRIVER_GIT_SHA=c41cbc0c629bcf7eafea959a6ed4919b9717eecf`（tarball 没有 `.git`），使用 `CARGO_TARGET_DIR=/build/target`、`CARGO_HOME=/build/cargo-home` 复用缓存。
+4. 源码由上述稀疏克隆得到（含 `.git`），容器内设置 `CUA_DRIVER_GIT_SHA=c41cbc0c629bcf7eafea959a6ed4919b9717eecf`，使用 `CARGO_TARGET_DIR=/build/target`、`CARGO_HOME=/build/cargo-home` 复用缓存。
 5. 产物位于 `$HOME/.cache/cua-portal-build/0.76.3/target/release/cua-driver`；脚本结束时校验 `--version` 为 0.76.3 且 manifest 的 `portal_capture/portal_input/wayland_native` 均为 true。
 
 ### 手动等价命令（容器内）
