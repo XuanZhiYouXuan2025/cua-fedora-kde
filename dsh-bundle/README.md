@@ -6,7 +6,7 @@
 
 - `cordis.patch.yml`：插入 `@deepseek-ai/dsh-computer-use` 和 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp` 两行。
 - provider 的 `command`/`args` 用 `/bin/bash -c` 内联 DSH 专用启动步骤：设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1` 与 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only`（at-spi2-core 2.62.2 不再暴露 `ScreenReaderEnabled`），并在启动时启用会话的 `org.a11y.Status.IsEnabled`，随后 `exec` 已安装的 `~/.local/bin/cua-driver mcp`。
-- `dependencies`：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.2` 安装到 profile 内，不全局安装。
+- `dependencies`：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.3` 安装到 profile 内，不全局安装（组合包 1.0.4 对应 DSH 0.3.0-rc.3；DSH 0.3.0-rc.2 使用组合包 1.0.3）。
 
 ## 运行前提
 

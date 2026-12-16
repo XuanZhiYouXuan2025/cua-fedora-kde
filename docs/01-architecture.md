@@ -3,8 +3,8 @@
 ## 组件
 
 ```text
-DSH (web profile, 0.3.0-rc.2)
-  └─ @local/dsh-cua-driver-linux (本地组合包, 1.0.3)
+DSH (web profile, 0.3.0-rc.3)
+  └─ @local/dsh-cua-driver-linux (本地组合包, 1.0.4)
        ├─ @deepseek-ai/dsh-computer-use           (provider registry)
        └─ @deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp
             └─ cua-driver mcp  (~/.local/bin/cua-driver)

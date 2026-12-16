@@ -2,10 +2,10 @@
 
 ## 组合包
 
-- 名称：`@local/dsh-cua-driver-linux`，当前版本 **1.0.3**（源码 `dsh-bundle/`，可安装包 `dist/local-dsh-cua-driver-linux-1.0.3.tgz`）。
-- 依赖：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.2`（只安装在 profile 的 `node_modules`）。
-- 版本注意：npm 上该 provider 的 `latest` 标签当前为 `0.1.6-alpha.1`；不要直接替换 `latest`。本仓库固定 `0.3.0-rc.2` 与当前 DSH 版本匹配，升级时一并验证并提供方版本。详见 [05-verification.md](05-verification.md)。
-- 插入两行：`@deepseek-ai/dsh-computer-use`（provider 注册）与官方 MCP 提供方。
+- 名称：`@local/dsh-cua-driver-linux`，当前版本 **1.0.4**（源码 `dsh-bundle/`，可安装包 `dist/local-dsh-cua-driver-linux-1.0.4.tgz`；`1.0.3` 对应 DSH 0.3.0-rc.2）。
+- 依赖：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.3`（只安装在 profile 的 `node_modules`）。
+- 版本注意：npm 上该 provider 的 `latest` 标签当前为 `0.1.6-alpha.1`；不要直接替换 `latest`。本仓库固定 `0.3.0-rc.3` 与当前 DSH 版本匹配，升级时一并验证并提供方版本。详见 [05-verification.md](05-verification.md)。DSH 0.3.0-rc.2 继续使用组合包 `1.0.3`（提供方 `0.3.0-rc.2`）。
+- 插入两行：`@deepseek-ai/dsh-computer-use`（provider 注册）与官方 MCP 提供方。DSH 0.3.0-rc.3 的 Web 组合在 Linux 上按平台禁用 `ui-cua`，其 `cuaEnabled` 不提供、`cua-runtime` 组不加载；因此 Linux 仍由本组合包插入注册表。
 - 启动方式：provider 的 `command` 是 `/bin/bash -c`，在 MCP 子进程内：
   1. 通过 gdbus 将 `org.a11y.Status.IsEnabled` 置 true；
   2. `CUA_DRIVER_RS_ENABLE_WAYLAND=1`；
@@ -16,10 +16,10 @@
 ## 安装与升级
 
 1. 先备份当前 profile 的 `package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`、`cordis.patch.yml`、`cordis.yml` 到只有你能访问的位置。
-2. 使用 DSH 插件管理安装组合包 tarball：在 DSH 会话中调用 `plugin_manager` 的 `install_bundle`，将 `target` 设为 `dist/local-dsh-cua-driver-linux-1.0.3.tgz` 的绝对路径；也可使用 DSH 的 CLI（不同安装布局可能是 `dsh plugin ...` 或 `starts/start.sh plugin ...`）：
+2. 使用 DSH 插件管理安装组合包 tarball：在 DSH 会话中调用 `plugin_manager` 的 `install_bundle`，将 `target` 设为 `dist/local-dsh-cua-driver-linux-1.0.4.tgz` 的绝对路径；也可使用 DSH 的 CLI（不同安装布局可能是 `dsh plugin ...` 或 `starts/start.sh plugin ...`）：
 
 ```bash
-TGZ=/path/to/cua-fedora-kde/dist/local-dsh-cua-driver-linux-1.0.3.tgz
+TGZ=/path/to/cua-fedora-kde/dist/local-dsh-cua-driver-linux-1.0.4.tgz
 start_script plugin --profile web add "$TGZ" --registry=https://registry.npmmirror.com
 ```
 

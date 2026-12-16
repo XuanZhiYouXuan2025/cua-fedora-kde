@@ -1,6 +1,6 @@
 # 05 · 验证记录（脱敏摘要）
 
-- 验证环境：Fedora 45 KDE Plasma 6.8.4，KWin 6.8.4，Wayland（XWayland 兼容），at-spi2-core 2.62.2，DSH 0.3.0-rc.2。
+- 验证环境：Fedora 45 KDE Plasma 6.8.4，KWin 6.8.4，Wayland（XWayland 兼容），at-spi2-core 2.62.2，DSH 0.3.0-rc.2（组合包 1.0.3 初始验证）与 DSH 0.3.0-rc.3（组合包 1.0.4 复验，2026-12-16）。
 - 本仓库只保留不含账户、路径或原始桌面画面的验证摘要；`evidence/` 下的文件为脱敏后的结果。
 
 ## 基础诊断
@@ -19,7 +19,7 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 | AT-SPI | `org.a11y.Bus` 可达、`IsEnabled=true`；Firefox/Konsole/KCalc 树可读；把 IsEnabled 置 false 后，以 `is_enabled_only` 广告模式重启 Cua 会重新置 true | [evidence/verification-summary.md](evidence/verification-summary.md)、`docs/06` |
 | 健康报告 | `health_report` 返回 `overall: ok`；`ax_capability`、`screen_capture_capability`、`wayland_backend` 等 pass | [evidence/verification-summary.md](evidence/verification-summary.md) |
 | 原生 Wayland 操作 | 启动 KCalc（KDE 原生窗口），AT-SPI 树显示 `6×7` → `42`；使用 `delivery_mode: foreground` 经 libei 输入 | [evidence/verification-summary.md](evidence/verification-summary.md) |
-| DSH MCP 提供方 | 测试 profile 与日常 profile 中安装本仓库组合包后，Cua MCP 子进程启动并具备 native Wayland 与 a11y 广告模式；`health_report: overall ok` | [evidence/verification-summary.md](evidence/verification-summary.md) |
+| DSH MCP 提供方 | DSH 0.3.0-rc.2（组合包 1.0.3）与 DSH 0.3.0-rc.3（组合包 1.0.4）下，安装本仓库组合包后 Cua MCP 子进程启动并具备 native Wayland 与 a11y 广告模式；`health_report: overall ok` | [evidence/verification-summary.md](evidence/verification-summary.md) |
 | ScreenCast 录制 | 自定义 `portal-input + portal-capture` 构建（0.73.7）经 KDE ScreenCast 录制 14.7s；H.264 / `yuv420p` / 10 fps / 147 帧；可完整解码 | [evidence/verification-summary.md](evidence/verification-summary.md)、[evidence/recording-ffprobe.json](evidence/recording-ffprobe.json) |
 
 ## KCalc 操作复核
@@ -61,8 +61,15 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 - 升级 KWin/Qt 后先运行 `kwin-helper/rebuild-kwin-helper.sh`，再确认 helper protocol 2。
 - 升级 DSH/provider 时核对版本匹配（provider 不要盲装 npm `latest`）；升级后检查 profile 的 `file:` 依赖与 CUA MCP 子进程是否已更新。
 
+## DSH 0.3.0-rc.3 复验（2026-12-16）
+
+- 以隔离测试 profile 在 DSH 0.3.0-rc.3 下启动组合包 1.0.3：`cua-driver-linux-mcp` 行的提供方 `0.3.0-rc.2` 因要求 `@deepseek-ai/dsh-computer-use@0.3.0-rc.2` 被 DSH 禁用，Cua MCP 不可用；其余已装插件未被拒绝。
+- 将组合包依赖升到 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.3` 并发布 1.0.4 后：`--dump-config` 正常，Web profile 启动日志无兼容性禁用；`cua-driver mcp` 子进程启动，环境包含 `CUA_DRIVER_RS_ENABLE_WAYLAND=1` 与 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only`。
+- DSH 0.3.0-rc.3 的 `ui-cua`（内置自动电脑操作插件）在 Linux 上按平台禁用，`cuaEnabled` 不提供，`cua-runtime` 组不加载；Linux 仍由组合包插入的 `cua-driver-linux-registry`（`@deepseek-ai/dsh-computer-use`）提供注册表。
+- 系统侧 `scripts/post-upgrade-check.sh` 在 2026-12-16 系统组件更新后通过：Cua Driver 0.73.7、KWin helper protocol 2、`health_report: overall ok`、AT-SPI `IsEnabled=true`。该脚本不测试前景文本投递。
+
 ## 复现注意
 
-- 组合包版本 1.0.3；profile 的 `file:` 依赖必须指向 tarball 的持久路径。
+- 组合包版本 1.0.4（DSH 0.3.0-rc.3；1.0.3 保留用于 DSH 0.3.0-rc.2）；profile 的 `file:` 依赖必须指向 tarball 的持久路径。
 - 当前已知限制与上游链接集中列在 README 的“上游跟踪”和本文件的“上游未决问题与已知回归”；升级后不要沿用旧结论，请重新自检。
 - 所有截图和验证输出只用于确认功能，不应包含个人桌面或其他应用内容。

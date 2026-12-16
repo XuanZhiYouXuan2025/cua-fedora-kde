@@ -3,7 +3,8 @@
 > Fedora 45 KDE Plasma 6.8.4 Wayland 的 Cua Driver 适配方案：KWin helper、AT-SPI、DSH 官方 Cua Driver MCP 提供方，以及 KDE ScreenCast 录制构建。
 
 - 公开仓库：<https://github.com/XuanZhiYouXuan2025/cua-fedora-kde>。
-- 基线：Cua Driver 0.73.7（`cua-driver-rs-v0.73.7`）；KWin 6.8.4 / Plasma 6.8.4（Fedora 45）；DSH 0.3.0-rc.2；Wayland + XWayland。
+- 基线：Cua Driver 0.73.7（`cua-driver-rs-v0.73.7`）；KWin 6.8.4 / Plasma 6.8.4（Fedora 45）；DSH 0.3.0-rc.3；Wayland + XWayland。
+- 组合包版本：`1.0.4`（提供方 `0.3.0-rc.3`，对应 DSH 0.3.0-rc.3）；`1.0.3`（提供方 `0.3.0-rc.2`）保留在 `dist/` 供 DSH 0.3.0-rc.2 使用。
 - 仓库内容为可复用的适配方案与脱敏后的验证摘要；不包含凭据、用户数据或特定机器的配置备份。
 
 ## 目录

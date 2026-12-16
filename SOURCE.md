@@ -1,6 +1,6 @@
 # SOURCE · 来源、版本与许可
 
-- 整理时间：2026-12-14（Asia/Shanghai）。
+- 整理时间：2026-12-14（Asia/Shanghai）；2026-12-16 更新 DSH 0.3.0-rc.3 / 组合包 1.0.4。
 - 适配环境基线：Fedora 45 KDE Plasma Desktop Edition（x86_64），KWin 6.8.4，Wayland。
 
 ## 上游与版本
@@ -10,8 +10,8 @@
 | Cua Driver | 0.73.7 | <https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.73.7> | 官方 Linux 稳定构建（`portal-input`，不含 `portal-capture`） |
 | Cua KWin target helper | 源码取自 tag `cua-driver-rs-v0.73.7` | <https://github.com/trycua/cua/tree/cua-driver-rs-v0.73.7/libs/cua-driver/kwin-target-helper> | MIT；副本在 `kwin-helper/upstream/`，含 `LICENSE.md` |
 | Cua Driver 源码（录制构建） | 同上 tag | 同上仓库 `libs/cua-driver/rust/` | 用于构建带 `portal-capture` 的本地版本，见 docs/04 |
-| DSH | 0.3.0-rc.2 | 测试所用版本 | 官方提供方行由本地组合包挂载 |
-| DSH Cua Driver MCP 提供方 | 0.3.0-rc.2 | <https://www.npmjs.com/package/@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp> | 仅安装到 DSH profile；镜像安装时可使用 `registry.npmmirror.com` |
+| DSH | 0.3.0-rc.3 | 当前验证版本（组合包 1.0.4）；0.3.0-rc.2 对应 1.0.3 | 官方提供方行由本地组合包挂载 |
+| DSH Cua Driver MCP 提供方 | 0.3.0-rc.3（0.3.0-rc.2 对应 1.0.3） | <https://www.npmjs.com/package/@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp> | 仅安装到 DSH profile；镜像安装时可使用 `registry.npmmirror.com` |
 | KWin / Plasma | 6.8.4-2.fc45 | Fedora 45 仓库 | 测试版本；helper 需与运行中的 KWin ABI 匹配 |
 | 静态 FFmpeg（录制用） | n9.1-34-g0cad0744d7-20261214（GPL build，含 libx264） | <https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/latest>，资产 `ffmpeg-n9.1-latest-linux64-gpl-9.1.tar.xz` | 仅安装到 `~/.local/bin/{ffmpeg,ffprobe}`；不随本仓库分发；tar.xz SHA256 `ca6f9cd1c5e1be3dd9ca00e53dc9094e24124b1dfa4333911008f637542b3cf1` |
 | 构建容器 | Fedora 45（rootless podman） | `registry.fedoraproject.org/fedora:45` | 构建 portal-capture 版本时临时使用；宿主不安装 Rust 或 PipeWire 开发包 |
