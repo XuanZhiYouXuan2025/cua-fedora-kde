@@ -6,7 +6,7 @@ whenToUse: 在本机 Fedora KDE Wayland 用 Cua/DSH computer-use 控制桌面、
 
 # cua-fedora-kde — 真实桌面前景控制与可靠性边界
 
-本技能对应仓库 `cua-fedora-kde`：Cua Driver 0.76.3 + DSH 0.3.0-rc.3 官方 provider 的 KDE Wayland 适配。
+本技能对应仓库 `cua-fedora-kde`：Cua Driver 0.76.3 + DSH 0.3.0-rc.4 官方 provider 的 KDE Wayland 适配。
 
 ## 先检查，再操作
 
@@ -27,5 +27,5 @@ whenToUse: 在本机 Fedora KDE Wayland 用 Cua/DSH computer-use 控制桌面、
 - helper 与运行中 KWin ABI 精确匹配。KWin/Qt 升级后：注销/重新登录，然后运行 `kwin-helper/rebuild-kwin-helper.sh`；脚本会在运行中 KWin、`kwin` 与 `kwin-devel` 版本不一致时拒绝构建（除非显式 `--force`）。
 - 卸载/回滚 helper：`scripts/uninstall-kwin-helper.sh --dry-run` 先看动作，确认后运行 `scripts/uninstall-kwin-helper.sh`。
 - 录制二进制切换/回滚：`scripts/install-portal-driver.sh --rollback`；组合包按 `versions.env` 与 `scripts/check-versions.sh` 保持版本一致。
-- Cua ≥ 0.76.1（当前基线 0.76.3）已包含 PR #9624，DSH 组合包 1.1.0 不再设置 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 或启动时用 gdbus 改 `org.a11y.Status.IsEnabled`；旧 Cua 0.73.7 请用旧组合包 1.0.4。
+- Cua ≥ 0.76.1（当前基线 0.76.3）已包含 PR #9624，DSH 组合包 1.1.x 不再设置 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 或启动时用 gdbus 改 `org.a11y.Status.IsEnabled`；旧 Cua 0.73.7 请用旧组合包 1.0.4。
 - 安装/升级 DSH 组合包前先备份 profile 并先在测试 profile 验证；不要用本地目录 link 安装（见 `docs/06-troubleshooting-and-rollback.md`）。

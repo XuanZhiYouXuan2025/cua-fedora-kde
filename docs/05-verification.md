@@ -1,15 +1,15 @@
 # 05 · 验证记录（脱敏摘要）
 
-- 验证环境：Fedora 45 KDE Plasma 6.8.4，KWin 6.8.4，Wayland（XWayland 兼容），at-spi2-core 2.62.2，DSH 0.3.0-rc.2（组合包 1.0.3 初始验证）与 DSH 0.3.0-rc.3（组合包 1.0.4 复验，2026-12-16）。
+- 验证环境：Fedora 45 KDE Plasma 6.8.4，KWin 6.8.4，Wayland（XWayland 兼容），at-spi2-core 2.62.2，DSH 0.3.0-rc.2（组合包 1.0.3 初始验证）、DSH 0.3.0-rc.3（组合包 1.0.4 复验，2026-12-16）与 DSH 0.3.0-rc.4（组合包 1.1.1 复验，2026-12-17）。
 - 本仓库只保留不含账户、路径或原始桌面画面的验证摘要；`evidence/` 下的文件为脱敏后的结果。
 
 ## 2026-12-16 Cua 0.76.3 预验证（当前基线）
 
-- 当前基线由 `versions.env` 定义：Cua Driver **0.76.3**（tag `cua-driver-rs-v0.76.3`，commit `c41cbc0c629bcf7eafea959a6ed4919b9717eecf`）、DSH 0.3.0-rc.3、provider 0.3.0-rc.3、组合包 **1.1.0**。
+- 当前基线由 `versions.env` 定义：Cua Driver **0.76.3**（tag `cua-driver-rs-v0.76.3`，commit `c41cbc0c629bcf7eafea959a6ed4919b9717eecf`）、DSH 0.3.0-rc.4、provider 0.3.0-rc.4、组合包 **1.1.1**。
 - 临时解压官方 0.76.3 Linux binary 验证 `manifest`：`wayland_native=true, portal_input=true, portal_capture=false`（官方 Linux 仍缺录制 feature，#9618 open）。
 - AT-SPI 预验证：把 `org.a11y.Status.IsEnabled` 先置 `false`，在未设置 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE`、未执行 gdbus 置位的条件下启动临时隔离 0.76.3 daemon；daemon 将 `IsEnabled` 自动置回 `true`，`health_report: overall ok`（PR #9624/#9617 修复验证）。测试后已停止 daemon 并清理临时目录。
 - helper 源码对比：0.76.3 与 0.73.7 的 `kwin_target_helper.cpp` 内容相同；`README.md`/`tests/` 有更新，仓库已同步新副本。helper protocol 仍为 2。
-- 组合包：`dist/local-dsh-cua-driver-linux-1.1.0.tgz` + SHA256 已生成；`cordis.patch.yml` 移除 `is_enabled_only` 与 gdbus 置位；`scripts/check-versions.sh` 校验通过。
+- 组合包：`dist/local-dsh-cua-driver-linux-1.1.1.tgz` + SHA256 已生成；`cordis.patch.yml` 移除 `is_enabled_only` 与 gdbus 置位；`scripts/check-versions.sh` 校验通过。
 - 0.76.3 完整真实桌面/录制回归（含 KCalc、#9638 回读、录制）已在升级后的主机执行，见下节“实际迁移与回归”。
 
 ## 2026-12-16 0.76.3 实际迁移与回归（已完成）
@@ -37,7 +37,7 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 | AT-SPI | `org.a11y.Bus` 可达、`IsEnabled=true`；Firefox/Konsole/KCalc 树可读；把 IsEnabled 置 false 后，以 `is_enabled_only` 广告模式重启 Cua 会重新置 true | [evidence/verification-summary.md](evidence/verification-summary.md)、`docs/06` |
 | 健康报告 | `health_report` 返回 `overall: ok`；`ax_capability`、`screen_capture_capability`、`wayland_backend` 等 pass | [evidence/verification-summary.md](evidence/verification-summary.md) |
 | 原生 Wayland 操作 | 启动 KCalc（KDE 原生窗口），AT-SPI 树显示 `6×7` → `42`；使用 `delivery_mode: foreground` 经 libei 输入 | [evidence/verification-summary.md](evidence/verification-summary.md) |
-| DSH MCP 提供方 | DSH 0.3.0-rc.2（组合包 1.0.3）与 DSH 0.3.0-rc.3（组合包 1.0.4）下，安装本仓库组合包后 Cua MCP 子进程启动并具备 native Wayland 与 a11y 广告模式；`health_report: overall ok` | [evidence/verification-summary.md](evidence/verification-summary.md) |
+| DSH MCP 提供方 | DSH 0.3.0-rc.2（组合包 1.0.3）、DSH 0.3.0-rc.3（组合包 1.0.4）与 DSH 0.3.0-rc.4（组合包 1.1.1）下，安装本仓库组合包后 Cua MCP 子进程启动并具备 native Wayland（1.1.x 起不再设置 a11y 广告模式，由 Cua 0.76.1+ 自行处理）；`health_report: overall ok` | [evidence/verification-summary.md](evidence/verification-summary.md) |
 | ScreenCast 录制 | 自定义 `portal-input + portal-capture` 构建（0.73.7）经 KDE ScreenCast 录制 14.7s；H.264 / `yuv420p` / 10 fps / 147 帧；可完整解码 | [evidence/verification-summary.md](evidence/verification-summary.md)、[evidence/recording-ffprobe.json](evidence/recording-ffprobe.json) |
 
 ## KCalc 操作复核
@@ -86,8 +86,16 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 - DSH 0.3.0-rc.3 的 `ui-cua`（内置自动电脑操作插件）在 Linux 上按平台禁用，`cuaEnabled` 不提供，`cua-runtime` 组不加载；Linux 仍由组合包插入的 `cua-driver-linux-registry`（`@deepseek-ai/dsh-computer-use`）提供注册表。
 - 系统侧 `scripts/post-upgrade-check.sh` 在 2026-12-16 系统组件更新后通过：Cua Driver 0.73.7、KWin helper protocol 2、`health_report: overall ok`、AT-SPI `IsEnabled=true`。该脚本不测试前景文本投递。
 
+## DSH 0.3.0-rc.4 复验（2026-12-17）
+
+- 在隔离测试实例以 DSH 0.3.0-rc.4 启动组合包 1.1.0（提供方 0.3.0-rc.3）：`cua-driver-linux-mcp` 行的提供方因要求 `@deepseek-ai/dsh-computer-use@0.3.0-rc.3` 被 DSH 禁用，Cua MCP 不可用；其余已装插件未被拒绝。
+- 将 `versions.env` 升到 DSH/provider `0.3.0-rc.4`、组合包 1.1.1，并 `npm pack` 生成 `dist/local-dsh-cua-driver-linux-1.1.1.tgz` 与 SHA256 后：测试实例安装，`--dump-config` exit 0、stderr 空；Web profile 启动日志无禁用/跳过/不兼容/错误；`cua-driver mcp` 子进程启动，指向 0.76.3 `portal-capture`，环境含 `CUA_DRIVER_RS_ENABLE_WAYLAND=1`（无旧 A11Y workaround）。
+- 主力依赖隔离镜像：feishu/wecom/sidechat `0.3.0-rc.4`、dsh-better-sidebar 0.35.1、dsh-context 0.96.0 与组合包 1.1.1 在 rc.4 下启动无禁用，Cua MCP 子进程正常。
+- 主力实例完成文件层切换（运行时 rc.4、上述依赖与组合包 1.1.1）；`--dump-config` exit 0、无禁用，实际运行待重启后生效。
+- 系统侧 `scripts/post-upgrade-check.sh --strict` 通过：Cua 0.76.3（portal-capture）、KWin helper protocol 2、`health_report: overall ok`、AT-SPI `IsEnabled=true`；未做前景文本回读回归。
+
 ## 复现注意
 
-- 组合包版本 **1.1.0**（Cua 0.76.3；**旧 1.0.4 用于 Cua 0.73.7**；1.0.3 用于 DSH 0.3.0-rc.2）；profile 的 `file:` 依赖必须指向 tarball 的持久路径。
+- 组合包版本 **1.1.1**（DSH 0.3.0-rc.4 + Cua 0.76.3；旧 1.1.0 用于 DSH 0.3.0-rc.3；**旧 1.0.4 用于 Cua 0.73.7**；1.0.3 用于 DSH 0.3.0-rc.2）；profile 的 `file:` 依赖必须指向 tarball 的持久路径。
 - 当前已知限制与上游链接集中列在 README 的“上游跟踪”和本文件的“上游未决问题与已知回归”；升级后不要沿用旧结论，请重新自检。
 - 所有截图和验证输出只用于确认功能，不应包含个人桌面或其他应用内容。

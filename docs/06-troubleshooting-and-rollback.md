@@ -15,7 +15,7 @@
 - 这是用本地目录 link 安装组合包导致的：pnpm 不会安装被链接目录的 `dependencies`。
 - 修复：用 `npm pack` 生成 tarball（放在持久路径），再用 `plugin_manager install_bundle` 或 `dsh plugin ... add <tgz>` 安装。
 - 不要把 tarball 放临时目录；profile 的 `pnpm-lock.yaml` 会记录 `file:` 路径。
-- 组合包 1.1.0 面向 Cua 0.76.3（≥ 0.76.1）；旧 Cua 0.73.7 继续使用组合包 1.0.4。混合版本会导致 AT-SPI/无障碍断言失败。
+- 组合包 1.1.x 面向 Cua 0.76.3（≥ 0.76.1）；旧 Cua 0.73.7 继续使用组合包 1.0.4。混合版本会导致 AT-SPI/无障碍断言失败。
 
 ### 3. `kwin helper: not installed` 或 `installed but not loaded`
 

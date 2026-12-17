@@ -5,8 +5,8 @@
 ## 内容
 
 - `cordis.patch.yml`：插入 `@deepseek-ai/dsh-computer-use` 和 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp` 两行。
-- 组合包 **1.1.0** 面向 **Cua Driver 0.76.3**（≥ 0.76.1）：仅设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1` 后 `exec ~/.local/bin/cua-driver mcp`。上游 0.76.1 已包含 PR #9624，会自行处理 at-spi2-core 2.62 的 `IsEnabled`，不再需要 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 或启动时 `gdbus` 置位。
-- `dependencies`：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.3` 安装到 profile 内，不全局安装。旧组合包 **1.0.4**（Cua 0.73.7，含旧 AT-SPI workaround）仍保留在 `dist/`。
+- 组合包 **1.1.1** 面向 **Cua Driver 0.76.3**（≥ 0.76.1）与 DSH 0.3.0-rc.4：仅设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1` 后 `exec ~/.local/bin/cua-driver mcp`。上游 0.76.1 已包含 PR #9624，会自行处理 at-spi2-core 2.62 的 `IsEnabled`，不再需要 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 或启动时 `gdbus` 置位。
+- `dependencies`：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.4` 安装到 profile 内，不全局安装。旧组合包 **1.1.0**（DSH 0.3.0-rc.3）、**1.0.4**（Cua 0.73.7，含旧 AT-SPI workaround）与 **1.0.3**（DSH 0.3.0-rc.2）仍保留在 `dist/`。
 
 ## 运行前提
 
