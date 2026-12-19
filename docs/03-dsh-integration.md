@@ -2,23 +2,24 @@
 
 ## 组合包
 
-- 名称：`@local/dsh-cua-driver-linux`，当前版本 **1.1.1**（源码 `dsh-bundle/`，可安装包 `dist/local-dsh-cua-driver-linux-1.1.1.tgz`，面向 DSH **0.3.0-rc.4** 与 Cua **0.76.3 / ≥ 0.76.1**）。旧组合包 **1.1.0**（DSH 0.3.0-rc.3）、**1.0.4**（Cua 0.73.7，含旧 AT-SPI workaround；tarball 仍保留）与 **1.0.3**（DSH 0.3.0-rc.2）供旧环境使用。
+- 名称：`@local/dsh-cua-driver-linux`，当前版本 **1.1.2**（源码 `dsh-bundle/`，可安装包 `dist/local-dsh-cua-driver-linux-1.1.2.tgz`，面向 DSH **0.3.0-rc.4** 与 Cua **0.77.0 / ≥ 0.76.1**）。旧组合包 **1.1.1**（Cua 0.76.3）、**1.1.0**（DSH 0.3.0-rc.3）、**1.0.4**（Cua 0.73.7，含旧 AT-SPI workaround；tarball 仍保留）与 **1.0.3**（DSH 0.3.0-rc.2）供旧环境使用。
 - 依赖：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.4`（只安装在 profile 的 `node_modules`）。
 - 版本注意：npm 上该 provider 的 `latest` 标签当前为 `0.1.6-alpha.1`，`next` 为 `0.3.0-rc.4`；不要直接替换 `latest`。本仓库在 `versions.env` 固定 `0.3.0-rc.4` 与 DSH 0.3.0-rc.4 匹配，升级时一并验证提供方与 DSH 版本。
 - 插入两行：`@deepseek-ai/dsh-computer-use`（provider 注册）与官方 MCP 提供方。DSH 0.3.0-rc.4 的 Web 组合在 Linux 上按平台禁用 `ui-cua`，其 `cuaEnabled` 不提供、`cua-runtime` 组不加载；因此 Linux 仍由本组合包插入注册表。
 - 启动方式：provider 的 `command` 是 `/bin/bash -c`，在 MCP 子进程内：
   1. `export CUA_DRIVER_RS_ENABLE_WAYLAND=1`；
-  2. `exec "$HOME/.local/bin/cua-driver" mcp`。
-- 无障碍说明：Cua **0.76.1+** 已包含 PR #9624（修复 #9617），会自动把 `org.a11y.Status.IsEnabled` 置为可用；组合包 1.1.1（与 1.1.0 相同）因此移除了 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 与 gdbus 置位步骤。旧 Cua 0.73.7 不要使用 1.1.x，继续用组合包 1.0.4。
+  2. `exec "$HOME/.local/bin/cua-driver" mcp --legacy-mcp`。
+- 工具面说明：Cua **0.77.0** 的 `cua-driver mcp` 默认只暴露 packed 工具面（`apps`/`computer`/`browser`/`recording`，4 个工具）；DSH 官方提供方依赖 legacy 工具名，所以组合包 1.1.2 固定 `--legacy-mcp`（66 个工具，含 `get_window_state`/`run_steps`/`health_report` 等）。组合包 1.1.1 及更早不带该参数，只应用在 Cua ≤ 0.76.x。
+- 无障碍说明：Cua **0.76.1+** 已包含 PR #9624（修复 #9617），会自动把 `org.a11y.Status.IsEnabled` 置为可用；组合包 1.1.x 因此移除了 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 与 gdbus 置位步骤。旧 Cua 0.73.7 不要使用 1.1.x，继续用组合包 1.0.4。
 
 ## 安装与升级
 
-1. 确认 `scripts/post-upgrade-check.sh --strict` 通过（Cua 0.76.3、helper protocol 2、`health_report`、AT-SPI）。
+1. 确认 `scripts/post-upgrade-check.sh --strict` 通过（Cua 0.77.0、helper protocol 2、`health_report`、AT-SPI）。
 2. 先备份当前 profile 的 `package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`、`cordis.patch.yml`、`cordis.yml` 到只有你能访问的位置。
-3. 使用 DSH 插件管理安装组合包 tarball：在 DSH 会话中调用 `plugin_manager` 的 `install_bundle`，将 `target` 设为 `dist/local-dsh-cua-driver-linux-1.1.1.tgz` 的绝对路径；也可使用 DSH 的 CLI（不同安装布局可能是 `dsh plugin ...` 或 `starts/start.sh plugin ...`）：
+3. 使用 DSH 插件管理安装组合包 tarball：在 DSH 会话中调用 `plugin_manager` 的 `install_bundle`，将 `target` 设为 `dist/local-dsh-cua-driver-linux-1.1.2.tgz` 的绝对路径；也可使用 DSH 的 CLI（不同安装布局可能是 `dsh plugin ...` 或 `starts/start.sh plugin ...`）：
 
 ```bash
-TGZ=/path/to/cua-fedora-kde/dist/local-dsh-cua-driver-linux-1.1.1.tgz
+TGZ=/path/to/cua-fedora-kde/dist/local-dsh-cua-driver-linux-1.1.2.tgz
 start_script plugin --profile web add "$TGZ" --registry=https://registry.npmmirror.com
 ```
 

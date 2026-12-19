@@ -1,10 +1,10 @@
 # cua-fedora-kde
 
-> Fedora 45 KDE Plasma 6.8.4 Wayland 的 Cua Driver 适配方案：KWin helper、AT-SPI、DSH 官方 Cua Driver MCP 提供方，以及 KDE ScreenCast 录制构建。
+> Fedora 45 KDE Plasma 6.8.4（KWin 6.8.4-3.fc45）Wayland 的 Cua Driver 适配方案：KWin helper、AT-SPI、DSH 官方 Cua Driver MCP 提供方，以及 KDE ScreenCast 录制构建。
 
 - 公开仓库：<https://github.com/XuanZhiYouXuan2025/cua-fedora-kde>。
-- 当前基线：Cua Driver **0.76.3**（`cua-driver-rs-v0.76.3`）；KWin 6.8.4 / Plasma 6.8.4（Fedora 45）；DSH **0.3.0-rc.4**；Wayland + XWayland。
-- 组合包版本：**`1.1.1`**（提供方 `0.3.0-rc.4`，要求 Cua ≥ 0.76.1；含新版基线与移除 AT-SPI workaround）。旧 `1.1.0`（DSH 0.3.0-rc.3）、`1.0.4`（Cua 0.73.7 + 旧 workaround）和 `1.0.3`（DSH 0.3.0-rc.2）保留在 `dist/` 供旧环境使用。
+- 当前基线：Cua Driver **0.77.0**（`cua-driver-rs-v0.77.0`）；KWin 6.8.4-3.fc45 / Plasma 6.8.4（Fedora 45）；DSH **0.3.0-rc.4**；Wayland + XWayland。
+- 组合包版本：**`1.1.2`**（提供方 `0.3.0-rc.4`，要求 Cua ≥ 0.76.1；固定 `mcp --legacy-mcp` 以保留 66 个 legacy 工具）。旧 `1.1.1`（Cua 0.76.3，裸 `mcp`）、`1.1.0`（DSH 0.3.0-rc.3）、`1.0.4`（Cua 0.73.7 + 旧 workaround）和 `1.0.3`（DSH 0.3.0-rc.2）保留在 `dist/` 供旧环境使用。
 - 唯一版本源：`versions.env`（Cua 版本/commit/tag、DSH/provider 版本、组合包版本、helper 协议）；`scripts/check-versions.sh` 校验组合包与 `dist/` 产物一致性。
 - 仓库内容为可复用的适配方案与脱敏后的验证摘要；不包含凭据、用户数据或特定机器的配置备份。
 
@@ -23,10 +23,10 @@
 
 ## 快速开始
 
-1. 安装 Cua Driver **0.76.3**：见 [docs/02-install-and-build.md](docs/02-install-and-build.md)。
+1. 安装 Cua Driver **0.77.0**：见 [docs/02-install-and-build.md](docs/02-install-and-build.md)。
 2. 运行 `kwin-helper/rebuild-kwin-helper.sh` 构建/安装匹配当前 KWin 的 helper 并开启 `kwin-capture`（脚本会先检查运行中 KWin、`kwin` 与 `kwin-devel` 版本是否一致）。
-3. 安装 DSH 组合包 **1.1.1**：先在测试 profile/实例验证，再安装到日常使用的 profile，见 [docs/03-dsh-integration.md](docs/03-dsh-integration.md)。
-4. 如需 KDE ScreenCast 视频录制：按 [docs/04-screencast-recording.md](docs/04-screencast-recording.md) 用 `scripts/build-portal-driver.sh` 构建带 `portal-capture` 的 0.76.3 二进制，再运行 `scripts/install-portal-driver.sh` 完成安装与切换。
+3. 安装 DSH 组合包 **1.1.2**：先在测试 profile/实例验证，再安装到日常使用的 profile，见 [docs/03-dsh-integration.md](docs/03-dsh-integration.md)。
+4. 如需 KDE ScreenCast 视频录制：按 [docs/04-screencast-recording.md](docs/04-screencast-recording.md) 用 `scripts/build-portal-driver.sh` 构建带 `portal-capture` 的 0.77.0 二进制，再运行 `scripts/install-portal-driver.sh` 完成安装与切换。
 5. 安装或升级后运行 `scripts/post-upgrade-check.sh --strict`（录制场景加 `--recording`）做基础自检；文本投递回归仍按 [docs/05-verification.md](docs/05-verification.md) 做独立回读验证。
 
 ## 已验证能力
@@ -35,28 +35,29 @@
 - **0.76.3 预验证（2026-12-16）**：官方 Linux 二进制 `cua-driver 0.76.3` 的 manifest 为 `wayland_native=true, portal_input=true, portal_capture=false`；在临时隔离 daemon 中把 `org.a11y.Status.IsEnabled` 先置 `false`，不设置 A11Y 环境变量、不执行 gdbus workaround 启动 0.76.3，daemon 会自动把 `IsEnabled` 置为 `true`，`health_report: overall ok`（PR #9624）。
 - **0.76.3 实际迁移与回归（2026-12-16）**：已构建并安装 `0.76.3` portal-capture，测试实例与主实例的 web profile 均升级到组合包 1.1.0，主实例新 MCP 健康检查 `ok`；录制回归通过（H.264、2880×1800、10 fps、15 帧、1.5s，完整解码）；KWrite 前景文本回读 3/4，确认 **#9638 在 0.76.3 仍未消失**。详见 `docs/05-verification.md` 与 `evidence/verification-0.76.3.md`。
 - **DSH 0.3.0-rc.4 复验（2026-12-17）**：组合包 1.1.0（提供方 0.3.0-rc.3）会被 rc.4 禁用；组合包 **1.1.1**（提供方 0.3.0-rc.4）在测试实例与主力依赖镜像启动无兼容性禁用，Cua MCP 子进程正常（0.76.3 portal-capture）。详见 `docs/05-verification.md` 与 `evidence/verification-summary.md`。
+- **0.77.0 + KWin 6.8.4-3 更新（2026-12-19）**：用 0.77.0 helper 源码在 KWin 6.8.4-3 上重建并加载 helper（protocol 2）；构建并安装 0.77.0 portal-capture（SHA256 `a8c5079c…`），`post-upgrade-check.sh --strict --recording` 通过；测试实例安装组合包 1.1.2 后正常派生 `cua-driver mcp --legacy-mcp` 子进程；录制回归 H.264、2880×1800、10 fps、15 帧、1.5s 解码通过；KWrite 前景文本回读 3/4（`R1-` 丢失），确认 **#9638 在 0.77.0 仍存在**。Cua 0.77.0 的裸 `cua-driver mcp` 默认只暴露 packed 工具面（`apps`/`computer`/`browser`/`recording`，共 4 个工具），组合包 1.1.2 固定 `mcp --legacy-mcp`（实测 66 个工具）。详见 `docs/05-verification.md` 与 `evidence/verification-0.77.0.md`。
 - 注意：可用路径不代表所有前景输入都可靠；见下方 #9638 与 [docs/05-verification.md](docs/05-verification.md)。
 
 ## 主要限制
 
-- KDE/KWin 在 Cua 官方支持表中为 **Experimental**；helper 与运行中的 KWin ABI 精确绑定，KWin/Qt 升级后必须重建（`kwin-helper/rebuild-kwin-helper.sh` 会在版本不一致时拒绝构建，除非 `--force`）。
+- KDE/KWin 在 Cua 官方支持表中为 **Experimental**；helper 与运行中的 KWin ABI 精确绑定，KWin/Qt 升级后必须重建（`kwin-helper/rebuild-kwin-helper.sh` 会在版本不一致时拒绝构建，除非 `--force`）；2026-12-19 已在 KWin 6.8.4-3.fc45 上重建验证。
 - Cua **0.76.1 及以上**已包含 PR #9624，会自行处理 at-spi2-core 2.62 的 `IsEnabled`；组合包 1.1.x 不再设置 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only`，也不再用 gdbus 置位。旧 Cua 0.73.7 请继续使用组合包 1.0.4（含旧 workaround）。
 - 原生 Wayland 路径必须设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1`（组合包 1.1.x 已内置）。
 - KWin 6.8 的 `ei_text` 不通过 helper input gate；armed 时非 ASCII/多布局文本可能被拒绝，可改用 `set_value` 或剪贴板。
-- **前景 `type_text` 间歇静默丢字（上游 #9638，open）**：KWin 6.8 + Cua 0.73.7/0.76.x 下，`delivery_mode: "foreground"` 的短 ASCII `type_text` 也可能返回成功（`Typed N character(s) (via libei)`，`effect: unverifiable`）但字符未进入目标窗口；活动窗口切换和焦点恢复仍可能正常。关键文本应优先走 AT-SPI 语义操作（如 `set_value`）或剪贴板，或在每次写入后用 `get_window_state`/截图独立回读；不要只信调用成功。详见 <https://github.com/trycua/cua/issues/9638>。
-- **录制**：官方 0.76.3 Linux 构建仍不含 `portal-capture`（上游 #9618 open）；需使用 `scripts/build-portal-driver.sh` 构建并安装（缓存按版本隔离在 `~/.cache/cua-portal-build/<version>`）。
+- **前景 `type_text` 间歇静默丢字（上游 #9638，open）**：KWin 6.8 + Cua 0.73.7/0.76.x/0.77.x 下，`delivery_mode: "foreground"` 的短 ASCII `type_text` 也可能返回成功（`Typed N character(s) (via libei)`，`effect: unverifiable`）但字符未进入目标窗口；活动窗口切换和焦点恢复仍可能正常。0.77.0 复测 4 个 3 字符 token 回读 3/4（首个丢失）。关键文本应优先走 AT-SPI 语义操作（如 `set_value`）或剪贴板，或在每次写入后用 `get_window_state`/截图独立回读；不要只信调用成功。详见 <https://github.com/trycua/cua/issues/9638>。
+- **录制**：官方 0.77.0 Linux 构建仍不含 `portal-capture`（上游 #9618 open）；需使用 `scripts/build-portal-driver.sh` 构建并安装（缓存按版本隔离在 `~/.cache/cua-portal-build/<version>`）。
 - Cua 的 live 路径是真实桌面的**前景定向输入**（helper 门控），不是后台原始输入；需要隔离的虚拟会话/后台语义动作可考虑 kwin-mcp（`session_start` 虚拟 KWin + AT-SPI），两者互补，不能把 Cua 当后台原始输入用。
 
 ## 上游跟踪
 
 - DSH Discussion #15637（KDE Wayland 方案与社区实测）：<https://github.com/deepseek-ai/deepseek-harness/discussions/15637>
 - Cua #9617（`at-spi2-core 2.62` 的 `ScreenReaderEnabled` 兼容；已由 PR #9624 修复并进入 0.76.1+）：<https://github.com/trycua/cua/issues/9617>
-- Cua #9618（Linux 官方发布提供 `portal-capture` 构建或文档；open；0.76.3 官方 Linux 仍 `portal_capture=false`）：<https://github.com/trycua/cua/issues/9618>
-- Cua #9638（KWin 前景 `type_text` 间歇静默丢字；open；含裁剪帧与脱敏试验日志评论）：<https://github.com/trycua/cua/issues/9638>
+- Cua #9618（Linux 官方发布提供 `portal-capture` 构建或文档；open；0.77.0 官方 Linux 仍 `portal_capture=false`）：<https://github.com/trycua/cua/issues/9618>
+- Cua #9638（KWin 前景 `type_text` 间歇静默丢字；open；0.77.0 仍复现；含裁剪帧与脱敏试验日志评论，2026-12-17 有焦点/输入合成时序的社区评论）：<https://github.com/trycua/cua/issues/9638>
 
 ## 录制（KDE ScreenCast）
 
-- 官方 0.76.3 Linux 发布二进制仍不含 `portal-capture`；使用 `scripts/build-portal-driver.sh` 在 rootless Fedora 45 容器中构建 `portal-input + portal-capture` 版本（脚本按 `versions.env` 固定 tag/commit 并校验构建产物），再用 `scripts/install-portal-driver.sh` 保留官方目录并原子切换 `current`。
+- 官方 0.77.0 Linux 发布二进制仍不含 `portal-capture`；使用 `scripts/build-portal-driver.sh` 在 rootless Fedora 45 容器中构建 `portal-input + portal-capture` 版本（脚本按 `versions.env` 固定 tag/commit 并校验构建产物），再用 `scripts/install-portal-driver.sh` 保留官方目录并原子切换 `current`。
 - 录制还要求带 `libx264` 的 `ffmpeg`：`scripts/install-ffmpeg-user.sh` 安装用户级静态 FFmpeg/ffprobe 到 `~/.local/bin`；`scripts/post-upgrade-check.sh --recording` 会校验 `portal_capture` 与 ffmpeg。
 - 首次录制会弹出 KDE 屏幕共享对话框，需在 60 秒内选择显示器并共享；实际帧率 10 fps、仅单显示器、无音频。完整步骤与回滚见 [docs/04-screencast-recording.md](docs/04-screencast-recording.md)。
 
@@ -69,4 +70,4 @@
 
 ## 来源与许可
 
-本仓库原创的文档、脚本、配置与组合包采用 MIT License，见 [LICENSE](LICENSE)。`kwin-helper/upstream/` 为 trycua/cua（tag `cua-driver-rs-v0.76.3`）的 MIT 源码副本，已附其 `LICENSE.md`；其他第三方组件的许可与来源见 [SOURCE.md](SOURCE.md)。
+本仓库原创的文档、脚本、配置与组合包采用 MIT License，见 [LICENSE](LICENSE)。`kwin-helper/upstream/` 为 trycua/cua（tag `cua-driver-rs-v0.77.0`）的 MIT 源码副本，已附其 `LICENSE.md`；其他第三方组件的许可与来源见 [SOURCE.md](SOURCE.md)。

@@ -9,4 +9,4 @@
           - -c
           - |
             export CUA_DRIVER_RS_ENABLE_WAYLAND=1
-            exec "$HOME/.local/bin/cua-driver" mcp
+            exec "$HOME/.local/bin/cua-driver" mcp --legacy-mcp

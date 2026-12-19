@@ -6,26 +6,27 @@
 
 ```bash
 cat /etc/os-release             # Fedora 45 KDE Plasma Desktop Edition
-kwin_wayland --version          # 6.8.4
+kwin_wayland --version          # 6.8.4（Fedora 包 6.8.4-3.fc45）
 qdbus6 org.kde.KWin /KWin 2>/dev/null || true
 printf '%s\n' "$WAYLAND_DISPLAY" "$DISPLAY"
 ```
 
-## 1. 安装 Cua Driver 0.76.3（用户级）
+## 1. 安装 Cua Driver 0.77.0（用户级）
 
 ```bash
 # 外网 DNS 受限时使用本地代理；npmmirror 等国内镜像可直连
 export https_proxy=http://127.0.0.1:18080 http_proxy=http://127.0.0.1:18080
 curl -fsSL https://cua.ai/driver/install.sh -o /tmp/cua-install.sh
-CUA_DRIVER_RS_VERSION=0.76.3 bash /tmp/cua-install.sh --no-connect --no-test --no-modify-path
-~/.local/bin/cua-driver --version   # cua-driver 0.76.3
+CUA_DRIVER_RS_VERSION=0.77.0 bash /tmp/cua-install.sh --no-connect --no-test --no-modify-path
+~/.local/bin/cua-driver --version   # cua-driver 0.77.0
 ~/.local/bin/cua-driver kwin-capture on
 ```
 
-- 安装器写入 `~/.cua-driver/packages/releases/0.76.3-x86_64-unknown-linux-gnu/`，并建立 `~/.local/bin/cua-driver` 符号链接。
+- 安装器写入 `~/.cua-driver/packages/releases/0.77.0-x86_64-unknown-linux-gnu/`，并建立 `~/.local/bin/cua-driver` 符号链接。
 - 未运行 `cua-driver connect`：它会修改 Claude Code/Codex/Cursor 配置，本方案只需要 DSH provider。
 - `kwin-capture on` 写 `~/.cua-driver/kwin-window-capture` 与 desktop entry；helper 尚未安装时仍可执行，但前景原始输入不可用。
-- 若需要 `portal-capture` 录制能力，见 `04-screencast-recording.md`；官方 0.76.3 Linux 构建仍不含该 feature（需本地构建）。
+- 若需要 `portal-capture` 录制能力，见 `04-screencast-recording.md`；官方 0.77.0 Linux 构建仍不含该 feature（需本地构建）。
+- **0.77.0 MCP 工具面**：裸 `cua-driver mcp` 默认提供 packed 工具面（`apps`/`computer`/`browser`/`recording`）；DSH 组合包 1.1.2 已改为 `cua-driver mcp --legacy-mcp` 以保留原有 66 个工具名。
 
 ## 2. 构建并安装 KWin target helper
 
@@ -76,4 +77,3 @@ kwin helper: loaded (protocol 2), starts with KWin
 - DSH provider：通过 `plugin_manager install_bundle` / `dsh plugin add` 安装后动态生效；不要为了加载插件主动中断正在运行的 DSH Web 进程。
 - KWin helper：`cua-driver kwin-capture on` 通过 D-Bus 加载，无需重启 KWin。
 - Cua Driver 二进制：替换 `~/.cua-driver/packages/current` 后，新的 MCP/daemon 进程会使用新二进制；已有 MCP 子进程需要下一次重连或重启 DSH 才切换（见录制文档）。
-

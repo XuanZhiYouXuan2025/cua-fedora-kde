@@ -2,14 +2,14 @@
 
 这里包含 Cua KWin target helper（`cua_kwin_target_helper.so`）的上游源码与重建脚本。
 
-- `upstream/`：trycua/cua tag `cua-driver-rs-v0.76.3` 的 `libs/cua-driver/kwin-target-helper` 源码副本（MIT，见 `upstream/LICENSE.md`；含上游 `tests/`）。
+- `upstream/`：trycua/cua tag `cua-driver-rs-v0.77.0` 的 `libs/cua-driver/kwin-target-helper` 源码副本（MIT，见 `upstream/LICENSE.md`；含上游 `tests/`）。
 - `rebuild-kwin-helper.sh`：先比较运行中 KWin、已安装 `kwin` 与 `kwin-devel` 版本，三者不一致时拒绝构建（`--force` 可覆盖）；通过后构建、安装并执行 `cua-driver kwin-capture on`。`--uninstall` 委托上游卸载脚本。
 
 ## 为什么需要它
 
 - KDE Wayland 下，Cua 的原生窗口前景输入（libei）需要 helper 的协议 2 输入门把事件绑定到目标窗口；否则只能使用 AT-SPI 语义动作/截图/激活，或拒绝前景输入。
 - helper 是 KWin 在进程内加载的 effect 插件，必须与**运行中的 KWin 精确 ABI** 匹配；它安装到系统插件目录：`/usr/lib64/qt6/plugins/kwin/effects/plugins/cua_kwin_target_helper.so`。
-- KWin 6.8 起 desktop entry 白名单检查已移除；Cua 仍会写 `~/.local/share/applications/ai.cua.driver.desktop`（在 6.8.4 上冗余但无害）。
+- KWin 6.8 起 desktop entry 白名单检查已移除；Cua 仍会写 `~/.local/share/applications/ai.cua.driver.desktop`（在 6.8.4-3.fc45 上冗余但无害）。
 
 ## 构建依赖（Fedora 45）
 
@@ -43,4 +43,3 @@ scripts/uninstall-kwin-helper.sh            # 关闭 kwin-capture 并移除 help
 ```
 
 等价手工命令是 `cua-driver kwin-capture off` 后删除 `/usr/lib64/qt6/plugins/kwin/effects/plugins/cua_kwin_target_helper.so`。不要只删除 `.so` 而不先 `off`，否则会留下 `kwinrc` 自启键与已加载模块。
-

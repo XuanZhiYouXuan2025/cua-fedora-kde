@@ -5,12 +5,12 @@
 ## 内容
 
 - `cordis.patch.yml`：插入 `@deepseek-ai/dsh-computer-use` 和 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp` 两行。
-- 组合包 **1.1.1** 面向 **Cua Driver 0.76.3**（≥ 0.76.1）与 DSH 0.3.0-rc.4：仅设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1` 后 `exec ~/.local/bin/cua-driver mcp`。上游 0.76.1 已包含 PR #9624，会自行处理 at-spi2-core 2.62 的 `IsEnabled`，不再需要 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 或启动时 `gdbus` 置位。
-- `dependencies`：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.4` 安装到 profile 内，不全局安装。旧组合包 **1.1.0**（DSH 0.3.0-rc.3）、**1.0.4**（Cua 0.73.7，含旧 AT-SPI workaround）与 **1.0.3**（DSH 0.3.0-rc.2）仍保留在 `dist/`。
+- 组合包 **1.1.2** 面向 **Cua Driver 0.77.0**（≥ 0.76.1）与 DSH 0.3.0-rc.4：设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1` 后 `exec ~/.local/bin/cua-driver mcp --legacy-mcp`。Cua 0.77.0 的裸 `mcp` 默认只暴露 packed 工具面（`apps`/`computer`/`browser`/`recording`），会丢失 DSH 官方提供方依赖的 66 个 legacy 工具；`--legacy-mcp` 保持旧工具面。上游 0.76.1 已包含 PR #9624，会自行处理 at-spi2-core 2.62 的 `IsEnabled`，不再需要 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 或启动时 `gdbus` 置位。
+- `dependencies`：`@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp@0.3.0-rc.4` 安装到 profile 内，不全局安装。旧组合包 **1.1.1**（Cua 0.76.3，裸 `mcp`）、**1.1.0**（DSH 0.3.0-rc.3）、**1.0.4**（Cua 0.73.7，含旧 AT-SPI workaround）与 **1.0.3**（DSH 0.3.0-rc.2）仍保留在 `dist/`。
 
 ## 运行前提
 
-- `cua-driver` **0.76.3**（官方构建或带 `portal-capture` 的本地构建）已安装；`~/.local/bin/cua-driver` 可执行。
+- `cua-driver` **0.77.0**（带 `portal-capture` 的本地构建）已安装；`~/.local/bin/cua-driver` 可执行。
 - 已执行 `cua-driver kwin-capture on`，并安装、加载与运行中 KWin 精确版本匹配的 Cua KWin target helper（协议 2）。
 - KWin 版本变化后用 `kwin-helper/rebuild-kwin-helper.sh` 重建；`scripts/post-upgrade-check.sh --strict` 做基础自检。
 - 详细安装、录制构建、验证与回滚见本组合包所属仓库 `cua-fedora-kde` 的 `docs/`。
