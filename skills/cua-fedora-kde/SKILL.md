@@ -16,7 +16,7 @@ whenToUse: 在本机 Fedora KDE Wayland 用 Cua/DSH computer-use 控制桌面、
 
 ## 桌面控制纪律
 
-- **不要只信 `type_text` 的“成功”返回**（上游 #9638，open）：KWin 6.8 + Cua 0.76.x/0.77.x 仍可能返回 `Typed N character(s)` 但文本未写入。关键文本优先用 AT-SPI 语义操作（如 `set_value`）或剪贴板；必须用前景 `type_text` 时，每次写入后用 `get_window_state`/截图独立回读并校验。
+- **不要只信 `type_text` 的“成功”返回**（上游 #9638，open）：KWin 6.8 + Cua 0.76.x/0.77.x 仍可能返回 `Typed N character(s)` 但文本未写入；2026-12-19 在让出屏幕并关闭鼠标后经主力 MCP 复测 0.77.0 仍为 2/4（上一轮 3/4）。统计/使用前先确认目标编辑区具有内部焦点（未聚焦时可 0/4）。关键文本优先用 AT-SPI 语义操作（如 `set_value`）或剪贴板；必须用前景 `type_text` 时，每次写入后用 `get_window_state`/截图独立回读并校验。
 - KWin 6.8 的 `ei_text` 不经过 helper input gate；非 ASCII、多布局或 IME 文本可能被拒绝/错误，优先 `set_value` 或剪贴板，并回读验证。
 - 这条路径是**真实桌面的前景定向输入**（helper 门控），不是后台原始输入。需要隔离/不打扰用户桌面的任务用 kwin-mcp 虚拟会话（`session_start`），不要把 Cua 当后台输入用。
 - 元素坐标/窗口身份来自 KWin/AT-SPI；后台窗口可尝试 AT-SPI `element_act` 语义动作，但指针/键盘会作用于真实桌面焦点，操作前确认不要干扰用户。

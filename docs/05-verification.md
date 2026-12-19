@@ -31,6 +31,7 @@
 - 测试实例（Inst-01-test）：web profile 安装 1.1.2；`--dump-config` exit 0、stderr 空；启动日志无禁用/错误；`cua-driver mcp --legacy-mcp` 子进程 exe 指向 `0.77.0-...-portal-capture`，环境仅含 `CUA_DRIVER_RS_ENABLE_WAYLAND=1`；验证后停止。
 - 录制回归：0.77.0 portal-capture 临时 daemon `start_recording(record_video:true)` / `stop_recording` 成功；H.264、2880×1800、`yuv420p`、10 fps、15 帧、1.5s，`ffmpeg -f null -` 解码通过；原始录像已删除。
 - 前景文本回读回归（#9638）：0.77.0 二进制首次前景输入触发 KDE Portal“远程控制权限请求”（用户允许后持久 token 更新）；重新启动干净 daemon/窗口后，打开含 `BASE:A0-` 的临时 KWrite 文件，点击编辑区聚焦并置于 KCalc 之后，以 `delivery_mode: foreground` 依次发送 `R1-`、`R2-`、`R3-`、`R4-`，每次约 0.9 秒后用 `get_window_state` 回读：`R1-` 缺失，`R2-`、`R3-`、`R4-` 出现（3/4）；`type_text` 均返回 `Typed 3 character(s) (via libei)`、`effect: unverifiable`，确认 **#9638 在 0.77.0 仍未消失**（首个 token 丢失）。上游 2026-12-17 评论（joenayer）将现象归因于 Wayland/KWin 焦点竞态，建议优先 AT-SPI 语义写入并在合成功输入后用回读验证；与本地“首个 token 丢失”的观察一致，但此处不据此定论。
+- 二次复测（2026-12-19，直接经主力 MCP、让出屏幕并关闭鼠标）：以当前主力的 `cua-driver mcp --legacy-mcp` 打开 KWrite（`BASE:A0-`）与 KCalc，先重新点击编辑区并以控制令牌 `A1-` 成功写入（`BASE:A0-A1-`）确认编辑区焦点；随后在 KWrite 非活动、KCalc 在前台时依次 foreground 发送 `R1-`–`R4-`，回读 2/4（`R1-`、`R3-` 写入；`R2-`、`R4-` 丢失），均返回 `Typed 3 character(s) (via libei)`、`effect: unverifiable`。首次未确认编辑区焦点时曾 0/4，因此统计前须先确认焦点；**关闭鼠标、让出屏幕后 #9638 仍复现**。
 - 详细脱敏结果见 [evidence/verification-0.77.0.md](../evidence/verification-0.77.0.md)。
 
 ## 基础诊断
@@ -81,13 +82,13 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 |---|---|---|
 | Cua #9617 + PR #9624 | 已修复并关闭；**0.76.1+ 已包含** | 0.76.3 + 组合包 1.1.0 已移除 `is_enabled_only`/gdbus workaround（临时 0.76.3 验证通过）；旧 0.73.7 继续用组合包 1.0.4 |
 | Cua #9618 | open | 官方 0.76.3/0.77.0 Linux 二进制仍缺 `portal-capture`（实测 `portal_capture=false`）；录制继续使用本地构建 |
-| Cua #9638 | open | KWin 下 `delivery_mode: foreground` 的 `type_text` 可能返回成功但静默丢失短 ASCII 文本；0.76.3 与 0.77.0 上均复现（4 个 3 字符 token 回读 3/4，0.77.0 丢失首个），关键文本走语义路径/剪贴板，或每次独立回读；不要以调用成功作为证明 |
+| Cua #9638 | open | KWin 下 `delivery_mode: foreground` 的 `type_text` 可能返回成功但静默丢失短 ASCII 文本；0.76.3 与 0.77.0 上均复现（0.77.0 两轮 3/4 与 2/4；后者让出屏幕并关闭鼠标、直接经主力 MCP），未确认编辑区焦点时可 0/4，关键文本走语义路径/剪贴板，或每次独立回读；不要以调用成功作为证明 |
 | DSH #15637 | 社区讨论，无官方结论 | KDE Wayland 方案上下文与实测记录 |
 
 ## 升级后快速自检
 
 - 先运行 `scripts/post-upgrade-check.sh --strict`（检查：Cua 版本与 manifest、运行中 KWin/`kwin-devel` 版本、KWin helper 加载与 protocol 2、AT-SPI 可用、临时 daemon 的 `health_report`）；录制构建加 `--recording`（要求 `portal_capture` 与带 libx264 的 ffmpeg）。该脚本**不测试文本投递**。
-- 文本投递回归（KWrite + 独立回读）：打开 KWrite，写入 `base:A0-` 并点击编辑区使其取得输入焦点，然后切换到另一个窗口，使 KWrite 保持非活动；用 `delivery_mode: "foreground"` 的 `type_text` 发送多个不同的 3 字符 ASCII token（如 `R1-`、`R2-`…），每次等待约 0.5 秒后用 `get_window_state` 回读文本并（建议）录屏/截图核对；确认每个 token 都出现，且活动窗口与焦点恢复。任何“调用成功但文本缺失”都按 #9638 处理，不要只凭成功返回放行。`scripts/post-upgrade-check.sh` 不覆盖该步骤。
+- 文本投递回归（KWrite + 独立回读）：打开 KWrite，写入 `base:A0-` 并点击编辑区使其取得输入焦点，先用一次控制输入或 `get_window_state` 确认编辑区确有焦点，然后切换到另一个窗口，使 KWrite 保持非活动；用 `delivery_mode: "foreground"` 的 `type_text` 发送多个不同的 3 字符 ASCII token（如 `R1-`、`R2-`…），每次等待约 0.5 秒后用 `get_window_state` 回读文本并（建议）录屏/截图核对；确认每个 token 都出现，且活动窗口与焦点恢复。任何“调用成功但文本缺失”都按 #9638 处理，不要只凭成功返回放行。`scripts/post-upgrade-check.sh` 不覆盖该步骤。
 - 升级 KWin/Qt 后先注销/重新登录，再运行 `kwin-helper/rebuild-kwin-helper.sh`（脚本会在运行中 KWin 与 `kwin`/`kwin-devel` 不一致时拒绝构建，除非 `--force`），确认 helper protocol 2。
 - 升级 DSH/provider 时核对版本匹配（provider 不要盲装 npm `latest`）；升级后检查 profile 的 `file:` 依赖与 CUA MCP 子进程是否已更新。
 
