@@ -71,4 +71,4 @@
 
 ## 来源与许可
 
-本仓库原创的文档、脚本、配置与组合包采用 MIT License，见 [LICENSE](LICENSE)。`kwin-helper/upstream/` 为 trycua/cua（tag `cua-driver-rs-v0.79.0`，目录内容与 `cua-driver-rs-v0.77.0` 相同）的 MIT 源码副本，已附其 `LICENSE.md`；其他第三方组件的许可与来源见 [SOURCE.md](SOURCE.md)。
+本仓库原创的文档、脚本、配置与组合包采用 **MIT Non-Commercial License（MIT-NC）**，全文见 [LICENSE](LICENSE)：仅限非商业使用，并禁止任何个人或实体向 Anthropic PBC 及其关联方、子公司或代理人再许可、转授权、转让或以其他方式提供本软件及其任何部分、修改版或衍生作品用于任何用途。`kwin-helper/upstream/` 为 trycua/cua（tag `cua-driver-rs-v0.79.0`，目录内容与 `cua-driver-rs-v0.77.0` 相同）的 MIT 源码副本，保持上游 MIT 许可并已附其 `LICENSE.md`；其他第三方组件的许可与来源见 [SOURCE.md](SOURCE.md)。此前已发布的 `v0.1.0`–`v0.1.5` 版本仍按其原有 MIT License 授权，本变更不追溯既往版本。
