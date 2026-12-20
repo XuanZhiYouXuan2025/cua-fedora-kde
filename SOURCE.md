@@ -24,7 +24,7 @@
 
 ## 仓库内文件性质
 
-- 本仓库原创部分（`README.md`、`SOURCE.md`、`docs/`、`scripts/`、`dsh-bundle/`、`kwin-helper/rebuild-kwin-helper.sh`、`skills/` 与 `evidence/` 中自编内容）采用 **MIT Non-Commercial License（MIT-NC）**，全文见 [LICENSE](LICENSE)：仅限非商业使用，并禁止任何个人或实体向 Anthropic PBC 及其关联方、子公司或代理人再许可、转授权、转让或以其他方式提供本软件及其任何部分、修改版或衍生作品用于任何用途。此前已发布的 `v0.1.0`–`v0.1.5` 版本仍按其原有 MIT License 授权，本变更不追溯既往版本。
+- 本仓库原创部分（`README.md`、`SOURCE.md`、`docs/`、`scripts/`、`dsh-bundle/`、`kwin-helper/rebuild-kwin-helper.sh`、`skills/` 与 `evidence/` 中自编内容）采用 **MIT + NO CLAUDE License（MITNC-1.0，SPDX：`LicenseRef-MITNC-1.0`）**，全文见 [LICENSE](LICENSE)：对所有非排除方给予 MIT 式许可（允许商业使用），明确排除 Anthropic, PBC 及其关联方、代表其行事的人员/承包商/代理、其爬虫、训练/评估/蒸馏等管线、产品与内部研究模型，并保留文本与数据挖掘权利（含 EU DSM Directive Art. 4(3)）。此前已发布的 `v0.1.0`–`v0.1.5` 版本仍按其原有 MIT License 授权，本变更不追溯既往版本。
 - `kwin-helper/upstream/`：trycua/cua 的 MIT 许可源码副本（保持原样，另附上游 `LICENSE.md`）。
 - `versions.env`：适配版本的单一来源；`scripts/check-versions.sh` 校验组合包和 `dist/` 产物。
 - `dsh-bundle/`、`scripts/`、`docs/`、`README.md`、`SOURCE.md`：适配过程中编写的配置、脚本与文档。
