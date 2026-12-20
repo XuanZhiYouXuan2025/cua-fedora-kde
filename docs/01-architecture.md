@@ -4,7 +4,7 @@
 
 ```text
 DSH (web profile, 0.3.0-rc.4)
-  └─ @local/dsh-cua-driver-linux (本地组合包, 1.1.2)
+  └─ @local/dsh-cua-driver-linux (本地组合包, 1.1.3)
        ├─ @deepseek-ai/dsh-computer-use           (provider registry)
        └─ @deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp
             └─ cua-driver mcp --legacy-mcp  (~/.local/bin/cua-driver)
@@ -15,12 +15,12 @@ DSH (web profile, 0.3.0-rc.4)
                          └─ KWin 输入过滤门: org.cua.KWinTarget (KWin helper, 协议 2)
 ```
 
-- **Cua Driver CLI**：0.77.0，用户级安装；MCP 模式下由 DSH 启动并拥有 runtime。
+- **Cua Driver CLI**：0.79.0，用户级安装；MCP 模式下由 DSH 启动并拥有 runtime。
 - **KWin target helper**：KWin effect 插件，导出 `org.cua.KWinTarget`，协议 2 提供输入门（只门控本驱动 libei 设备，且只放行目标窗口及 transient）。它不创建或注入输入，也不提供激活。
 - **`cua-driver kwin-capture on`**：写用户开关与 desktop entry，通过 KWin `listOfEffects` 发现 helper，写 `kwinrc` 并 `loadEffect`，无需重启 KWin。KWin 6.8 起不再检查 desktop entry 白名单（6.7 及更旧需要）。
 - **AT-SPI**：`at-spi2-core 2.62.2`；Cua 通过 D-Bus `org.a11y.Bus` 读取树。Cua ≥ 0.76.1 已包含 PR #9624，会自动处理 `org.a11y.Status.IsEnabled`；旧 Cua 0.73.7 需要组合包 1.0.4 的 `is_enabled_only`/gdbus workaround。
-- **DSH 组合包**：只把官方提供方 npm 依赖安装到 profile 内；1.1.2 启动脚本只设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1` 然后 `exec cua-driver mcp --legacy-mcp`，不安装全局自启动、不再改写 AT-SPI 开关。Cua 0.77.0 的裸 `mcp` 默认只列 packed 工具面（4 个工具），`--legacy-mcp` 提供 DSH 提供方依赖的 66 个 legacy 工具。
-- **录制（ScreenCast）**：`start_recording(record_video:true)` 在 KDE 需要带 `portal-capture` 的 Cua 构建、ffmpeg 与 xdg-desktop-portal ScreenCast 授权；官方 0.77.0 Linux 仍缺该 feature（#9618 open），详见 `04-screencast-recording.md`。
+- **DSH 组合包**：只把官方提供方 npm 依赖安装到 profile 内；1.1.3 启动脚本只设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1` 然后 `exec cua-driver mcp --legacy-mcp`，不安装全局自启动、不再改写 AT-SPI 开关。Cua 0.77.0+ 的裸 `mcp` 默认只列 packed 工具面（4 个工具），`--legacy-mcp` 提供 DSH 提供方依赖的 66 个 legacy 工具（`get_window_state`/`run_steps`/`health_report` 等）。
+- **录制（ScreenCast）**：`start_recording(record_video:true)` 在 KDE 需要带 `portal-capture` 的 Cua 构建、ffmpeg 与 xdg-desktop-portal ScreenCast 授权；官方 0.79.0 Linux 仍缺该 feature（#9618 open），详见 `04-screencast-recording.md`。
 
 ## 输入与安全边界
 

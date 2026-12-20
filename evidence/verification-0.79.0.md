@@ -1,0 +1,14 @@
+# Cua 0.79.0 升级与回归摘要（2026-12-20，脱敏）
+
+- 环境：Fedora 45 KDE Plasma 6.8.4 / KWin 6.8.4-3.fc45 / Wayland，at-spi2-core 2.62.2，DSH 0.3.0-rc.4。
+- 上游变化：0.78.0 新增 Umbriel Wayland IPC 后端（仅对 Umbriel 合成器生效，KWin 不受影响）；0.79.0 将本地 daemon 传输统一为双通道控制流 + 共享内存帧环，保留 legacy 握手。`libs/cua-driver/kwin-target-helper` 目录在 0.77.0→0.79.0 无变化，未重建 helper（仍为 protocol 2）。
+- 官方二进制：`cua-driver 0.79.0`（tag `cua-driver-rs-v0.79.0`，commit `04de46ae4e3cba2807b107f4cf40903d6aba5bd8`）manifest 为 `wayland_native=true, portal_input=true, portal_capture=false`（官方 Linux 仍缺录制 feature，#9618 open），官方二进制 SHA256 `95b9976c12c72e58e267efb4998378e7429d7b009e88f6558aa928669503ee2d`。
+- 构建：`scripts/build-portal-driver.sh` 从 tag/commit 构建 `portal-input + portal-capture`，产物 `cua-driver 0.79.0`、features 全 true、SHA256 `e5c5603fcfbbfda491afc9f1b9d7ff7ce301dd56aedc7f88453136bd4659683e`，`readelf` 无直接 `libpipewire` NEEDED。
+- 安装：官方 `0.79.0-x86_64-unknown-linux-gnu` 与本地 `0.79.0-x86_64-unknown-linux-gnu-portal-capture` 并存；`packages/current` 指向 portal-capture；0.77.0、0.76.3 与 0.73.7 历史目录保留用于回滚。
+- 自检：`scripts/post-upgrade-check.sh --strict --recording` PASS（Cua 0.79.0、features 全 true、KWin 6.8.4 == kwin/kwin-devel、helper protocol 2、`health_report: ok`、AT-SPI true、ffmpeg 含 libx264）；切换主力后复跑仍 PASS。
+- MCP 工具面：裸 `cua-driver mcp` 只列 4 个 packed 工具（`apps`/`computer`/`browser`/`recording`）；`cua-driver mcp --legacy-mcp` 列 66 个 legacy 工具（含 `get_window_state`/`run_steps`/`type_text`/`health_report`/`start_recording` 等）；两进程 serverInfo 版本均为 0.79.0。
+- 组合包 1.1.3：`dist/local-dsh-cua-driver-linux-1.1.3.tgz`，SHA256 `9f1c0fe5d5845f52c5f048306258a767b39ecbb6512b6763c8f1f89f9b38903e`；`cordis.patch.yml` 固定 `cua-driver mcp --legacy-mcp`；`scripts/ci-check.sh` 与 `scripts/check-versions.sh` PASS。
+- 测试实例：web profile 安装 1.1.3；`--dump-config` exit 0、stderr 空；临时 Web 启动日志无禁用/跳过/不兼容/错误；派生 `cua-driver mcp --legacy-mcp` 子进程，exe 指向 `0.79.0-...-portal-capture/cua-driver`，CUA 环境仅含 `CUA_DRIVER_RS_ENABLE_WAYLAND=1`；验证后已停止，端口空闲。
+- 主力实例：热装 1.1.3 返回 `application: applied`；旧 MCP 子进程未被热装替换，终止后由 MCP client 按既有重连策略自动重连到新子进程（exe 指向 0.79.0 portal-capture，环境仅 Wayland 变量）；`health_report` overall ok，`build.version=0.79.0`、`git_sha=04de46ae…`、`exe_sha256=e5c5603f…`；Web 进程未重启。
+- 录制回归：0.79.0 portal-capture 临时隔离 daemon 的 `start_recording(record_video:true)` / `stop_recording` 成功；`ffprobe`：H.264、2880×1800、`yuv420p`、10 fps、15 帧、1.5s；`ffmpeg -f null -` 解码通过；原始录像已删除，不随仓库分发。
+- 前景文本回读回归（#9638）：0.79.0 首次前景输入未触发新的远程控制授权弹窗。打开含 `BASE:A0-` 的临时 KWrite 文件，以前台点击编辑区聚焦并以 foreground 控制令牌 `A1-` 成功写入（`BASE:A0-A1-`）。第一轮（KWrite 刚聚焦、KCalc 仅后台启动未置前）依次 foreground 发送 `R1-`–`R4-`，回读 4/4 全部写入。第二轮将 KCalc `bring_to_front` 置前（KWrite 非活动）后依次发送 `S1-`–`S4-`，回读 `S1-`、`S2-` 写入，`S3-`、`S4-` 丢失（2/4）；每次均返回 `Typed 3 character(s) (via libei)`、`effect: unverifiable`。结论：**#9638 在 0.79.0 上仍存在**（非活动目标时丢字；刚聚焦时可全中），关键文本继续使用 AT-SPI 语义操作或剪贴板并每次独立回读。临时 KWrite/KCalc 已终止并清理。
