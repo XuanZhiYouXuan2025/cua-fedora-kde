@@ -2,7 +2,7 @@
 
 ## 结论
 
-- 官方 Cua Driver 0.79.0 Linux 发布二进制只启用 `portal-input`，**不含 `portal-capture`**；`cua-driver manifest` 的 `features.portal_capture` 为 `false`（2026-12-20 实测官方 0.79.0 Linux binary），KDE 上 `start_recording(record_video:true)` 会报 `compiled without the 'portal-capture' feature`；上游 #9618 仍 open。
+- 官方 Cua Driver 0.83.0 Linux 发布二进制只启用 `portal-input`，**不含 `portal-capture`**；`cua-driver manifest` 的 `features.portal_capture` 为 `false`（2026-12-22 实测官方 0.83.0 Linux binary），KDE 上 `start_recording(record_video:true)` 会报 `compiled without the 'portal-capture' feature`；上游 #9618 仍 open。
 - 必须从同版本源码自行构建，并**同时启用** `portal-input` 与 `portal-capture`（`portal-capture` 不隐含 `portal-input`）：
 
 ```bash
@@ -10,7 +10,7 @@ cargo build --locked --release -p cua-driver \
   --features cua-driver/portal-input,cua-driver/portal-capture
 ```
 
-- 本仓库用 rootless podman 的 Fedora 45 容器构建（不在宿主装 Rust/开发包），保留官方 0.79.0 目录，仅切换 `~/.cua-driver/packages/current` 指向本地构建目录。
+- 本仓库用 rootless podman 的 Fedora 45 容器构建（不在宿主装 Rust/开发包），保留官方 0.83.0 目录，仅切换 `~/.cua-driver/packages/current` 指向本地构建目录。
 - 录制视频还需要带 `libx264` 的 `ffmpeg`（`-c:v libx264 -preset ultrafast -pix_fmt yuv420p -movflags +faststart -an`）；示例将用户级静态 FFmpeg 安装到 `~/.local/bin/ffmpeg` 与 `ffprobe`。
 
 ## 构建
@@ -21,22 +21,22 @@ cargo build --locked --release -p cua-driver \
 # 网络受限时先设置代理；容器使用 --network=host，可访问宿主 127.0.0.1 代理
 export https_proxy=http://127.0.0.1:18080 http_proxy=http://127.0.0.1:18080
 scripts/build-portal-driver.sh
-# 产物：$HOME/.cache/cua-portal-build/0.79.0/target/release/cua-driver（按版本隔离缓存）
+# 产物：$HOME/.cache/cua-portal-build/0.83.0/target/release/cua-driver（按版本隔离缓存）
 ```
 
 脚本行为：
 
-1. 读取 `versions.env`；先用 `git ls-remote` 校验 tag `cua-driver-rs-v0.79.0` 指向的 commit 与 `CUA_GIT_SHA` 一致。没有缓存时，用 `git clone --depth 1 --filter=blob:none --no-checkout --branch <tag>` + `git sparse-checkout set libs/cua-driver libs/cua libs/images` 只取所需目录（整仓 tar 约数百 MB，下载过慢），checkout 后校验 HEAD 等于 commit。宿主因此需要 `podman` 与 `git`。
-2. 用 `registry.fedoraproject.org/fedora:45` 启动 rootless 容器，挂载源码与 `$HOME/.cache/cua-portal-build/0.79.0`；SELinux 下用 `--security-opt label=disable` 避免挂载标签问题。容器内默认使用清华 Fedora 45/x86_64 镜像与 rsproxy crates 镜像（官方 metalink 在部分网络下很慢）；可用 `CUA_DNF_MIRROR_BASE` / `CUA_CARGO_REGISTRY` 覆盖。
+1. 读取 `versions.env`；先用 `git ls-remote` 校验 tag `cua-driver-rs-v0.83.0` 指向的 commit 与 `CUA_GIT_SHA` 一致。没有缓存时，用 `git clone --depth 1 --filter=blob:none --no-checkout --branch <tag>` + `git sparse-checkout set libs/cua-driver libs/cua libs/images` 只取所需目录（整仓 tar 约数百 MB，下载过慢），checkout 后校验 HEAD 等于 commit。宿主因此需要 `podman` 与 `git`。
+2. 用 `registry.fedoraproject.org/fedora:45` 启动 rootless 容器，挂载源码与 `$HOME/.cache/cua-portal-build/0.83.0`；SELinux 下用 `--security-opt label=disable` 避免挂载标签问题。容器内默认使用清华 Fedora 45/x86_64 镜像与 rsproxy crates 镜像（官方 metalink 在部分网络下很慢）；可用 `CUA_DNF_MIRROR_BASE` / `CUA_CARGO_REGISTRY` 覆盖。
 3. 容器内 `dnf install`：`git gcc gcc-c++ make pkgconf-pkg-config pkgconf clang rust cargo pipewire-devel wayland-devel libxkbcommon-devel libX11-devel libXi-devel libXtst-devel libXext-devel ca-certificates curl`。实际构建使用 Fedora 45 仓库的 Rust/Cargo 1.100.0（上游 CI 固定 1.97.1；两者均满足源码 `rust-version = 1.95` 基线；如严格复刻 CI，可在容器内改用 rustup 1.97.1）。
-4. 源码由上述稀疏克隆得到（含 `.git`），容器内设置 `CUA_DRIVER_GIT_SHA=04de46ae4e3cba2807b107f4cf40903d6aba5bd8`，使用 `CARGO_TARGET_DIR=/build/target`、`CARGO_HOME=/build/cargo-home` 复用缓存。
-5. 产物位于 `$HOME/.cache/cua-portal-build/0.79.0/target/release/cua-driver`；脚本结束时校验 `--version` 为 0.79.0 且 manifest 的 `portal_capture/portal_input/wayland_native` 均为 true。
+4. 源码由上述稀疏克隆得到（含 `.git`），容器内设置 `CUA_DRIVER_GIT_SHA=7850821ec859224702479bab8615ec05aa2927be`，使用 `CARGO_TARGET_DIR=/build/target`、`CARGO_HOME=/build/cargo-home` 复用缓存。
+5. 产物位于 `$HOME/.cache/cua-portal-build/0.83.0/target/release/cua-driver`；脚本结束时校验 `--version` 为 0.83.0 且 manifest 的 `portal_capture/portal_input/wayland_native` 均为 true。
 
 ### 手动等价命令（容器内）
 
 ```bash
 cd libs/cua-driver/rust
-export CUA_DRIVER_GIT_SHA=04de46ae4e3cba2807b107f4cf40903d6aba5bd8
+export CUA_DRIVER_GIT_SHA=7850821ec859224702479bab8615ec05aa2927be
 export CARGO_NET_RETRY=10 CARGO_HTTP_TIMEOUT=120 CARGO_HTTP_MULTIPLEXING=false
 cargo build --locked --release -p cua-driver \
   --features cua-driver/portal-input,cua-driver/portal-capture
@@ -57,17 +57,17 @@ readelf -d target/release/cua-driver | grep NEEDED   # 不应出现 libpipewire�
 
 ```bash
 scripts/install-portal-driver.sh \
-  "$HOME/.cache/cua-portal-build/0.79.0/target/release/cua-driver"
+  "$HOME/.cache/cua-portal-build/0.83.0/target/release/cua-driver"
 # 或者安装后回滚到官方构建：
 scripts/install-portal-driver.sh --rollback
 ```
 
-- 新目录：`~/.cua-driver/packages/releases/0.79.0-x86_64-unknown-linux-gnu-portal-capture/`；保留官方 `0.79.0-x86_64-unknown-linux-gnu/` 目录不动。
+- 新目录：`~/.cua-driver/packages/releases/0.83.0-x86_64-unknown-linux-gnu-portal-capture/`；保留官方 `0.83.0-x86_64-unknown-linux-gnu/` 目录不动。
 - 切换通过原子符号链接 `~/.cua-driver/packages/current`；`~/.local/bin/cua-driver` 与 desktop entry 的 `Exec=.../packages/current/cua-driver serve` 都随之切换。
 - 安装脚本会复制官方目录的 `cua-cursor-theme` 与 `wayland-helper/` 同版本 sidecar，并写 `BUILD_INFO.txt`（源码 tag/commit/features）。
-- 版本号为 `0.79.0`（`versions.env`/Cargo.toml）；用 `cua-driver manifest` 的 `features.portal_capture` 与 `BUILD_INFO.txt`（版本/tag/commit/二进制 SHA256）判断是否本地录制构建。
+- 版本号为 `0.83.0`（`versions.env`/Cargo.toml）；用 `cua-driver manifest` 的 `features.portal_capture` 与 `BUILD_INFO.txt`（版本/tag/commit/二进制 SHA256）判断是否本地录制构建。
 - **切换后必须重启相关进程**：已运行的 `cua-driver mcp` / `serve` 仍持有旧二进制。DSH 中可通过重载/重启 Cua provider 让 MCP 子进程重启（或重启 DSH）；直接 CLI 需重新启动 daemon。切换 `current` 不会自动重启它们。
-- 上游官方安装器/`cua-driver update --apply` 会把 `current` 指回官方无 capture 构建；更新后需重新安装本地构建。Cua 0.79.0 的 `manifest.mcp_invocation.args` 为 `["mcp","--legacy-mcp"]`；DSH 组合包 1.1.3 已显式固定该参数。
+- 上游官方安装器/`cua-driver update --apply` 会把 `current` 指回官方无 capture 构建；更新后需重新安装本地构建。Cua 0.83.0 的 `manifest.mcp_invocation.args` 为 `["mcp","--legacy-mcp"]`；DSH 组合包 1.1.4 已显式固定该参数。
 
 ## FFmpeg
 
@@ -122,7 +122,7 @@ ffprobe -v error -select_streams v:0 -count_frames \
 ffmpeg -v error -i $HOME/cua-rec-test/recording.mp4 -f null -
 ```
 
-期望：H.264、`yuv420p`、`r_frame_rate=10/1`、`nb_read_frames > 0`，可完整解码。0.73.7、0.76.3 与 0.77.0 的历史构建/录制验收结果见 [05-verification.md](05-verification.md) 与 `evidence/`；0.77.0 的录制结果见 `evidence/verification-0.77.0.md`，0.79.0 的见 `evidence/verification-0.79.0.md`。
+期望：H.264、`yuv420p`、`r_frame_rate=10/1`、`nb_read_frames > 0`，可完整解码。0.73.7、0.76.3 与 0.77.0 的历史构建/录制验收结果见 [05-verification.md](05-verification.md) 与 `evidence/`；0.77.0 的录制结果见 `evidence/verification-0.77.0.md`，0.79.0 的见 `evidence/verification-0.79.0.md`，0.83.0 的见 `evidence/verification-0.83.0.md`。
 
 ## 限制
 
