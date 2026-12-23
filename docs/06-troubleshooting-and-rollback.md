@@ -6,7 +6,7 @@
 
 - 检查 `gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.Get org.a11y.Status IsEnabled`。
 - `at-spi2-core 2.62.2` 只有 `IsEnabled`，没有 `ScreenReaderEnabled`；**Cua 0.76.1+ 已包含 PR #9624**，会自动启用它；组合包 1.1.x 已移除启动时的 `is_enabled_only` 与 gdbus 置位步骤。
-- 旧 Cua 0.73.7 + 组合包 1.0.4 仍使用 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 与 gdbus 显式置 `IsEnabled=true`；升级到 0.83.0 后不要再套用该 workaround。
+- 旧 Cua 0.73.7 + 组合包 1.0.4 仍使用 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE=is_enabled_only` 与 gdbus 显式置 `IsEnabled=true`；升级到 0.84.1 后不要再套用该 workaround。
 - 不要只依赖 `cua-driver doctor` 的 `AT-SPI bus reachable` 或 `ax_capability`；实测树可读才算通过。
 - 停止 Cua 不会恢复 `IsEnabled`；会话内可显式 Set false（会影响依赖 AT-SPI 的其他应用）。
 
@@ -15,7 +15,7 @@
 - 这是用本地目录 link 安装组合包导致的：pnpm 不会安装被链接目录的 `dependencies`。
 - 修复：用 `npm pack` 生成 tarball（放在持久路径），再用 `plugin_manager install_bundle` 或 `dsh plugin ... add <tgz>` 安装。
 - 不要把 tarball 放临时目录；profile 的 `pnpm-lock.yaml` 会记录 `file:` 路径。
-- 组合包 1.1.4 面向 Cua 0.83.0（≥ 0.76.1）并固定 `mcp --legacy-mcp`；1.1.3 面向 Cua 0.79.0；1.1.2 面向 Cua 0.77.0；旧 1.1.1 面向 Cua 0.76.3；旧 Cua 0.73.7 继续使用组合包 1.0.4。混合版本会导致 MCP 工具面缺失或 AT-SPI/无障碍断言失败。
+- 组合包 1.1.5 面向 Cua 0.84.1（≥ 0.76.1）并固定 `mcp --legacy-mcp`；1.1.4 面向 Cua 0.83.0；1.1.3 面向 Cua 0.79.0；1.1.2 面向 Cua 0.77.0；旧 1.1.1 面向 Cua 0.76.3；旧 Cua 0.73.7 继续使用组合包 1.0.4。混合版本会导致 MCP 工具面缺失或 AT-SPI/无障碍断言失败。
 
 ### 3. `kwin helper: not installed` 或 `installed but not loaded`
 
@@ -26,7 +26,7 @@
 
 ### 4. 原生 Wayland 窗口不可见/仍只看到 XWayland 窗口
 
-- 确认拥有 runtime 的进程设置了 `CUA_DRIVER_RS_ENABLE_WAYLAND=1`（`cua-driver mcp` 自己拥有 runtime；`serve` 则需要启动该 daemon 时设置）。Cua 0.77.0+（当前 0.83.0）下 DSH 必须使用 `mcp --legacy-mcp`，否则默认 packed 工具面只有 `apps`/`computer`/`browser`/`recording`。
+- 确认拥有 runtime 的进程设置了 `CUA_DRIVER_RS_ENABLE_WAYLAND=1`（`cua-driver mcp` 自己拥有 runtime；`serve` 则需要启动该 daemon 时设置）。Cua 0.77.0+（当前 0.84.1）下 DSH 必须使用 `mcp --legacy-mcp`，否则默认 packed 工具面只有 `apps`/`computer`/`browser`/`recording`。
 - DSH 组合包已内联该变量；直接 CLI 测试时需在 shell export 后启动对应进程。
 
 ### 5. 前景输入被拒绝或录制不可用
@@ -38,7 +38,7 @@
 
 ### 6. `type_text` 报告成功但目标文本未出现（上游 #9638）
 
-- 现象：`delivery_mode: "foreground"` 的 `type_text` 返回 `Typed N character(s) (via libei)`（`effect: "unverifiable"`），但目标窗口文本没有变化；通常没有 `input_interrupted`。KWin 6.8 + Cua 0.73.7/0.76.x/0.77.x/0.79.x/0.83.0 上短 ASCII 也可能发生（issue 仍 open；0.83.0 复测结果见 05-verification），属于上游 <https://github.com/trycua/cua/issues/9638>，不是布局拒绝。
+- 现象：`delivery_mode: "foreground"` 的 `type_text` 返回 `Typed N character(s) (via libei)`（`effect: "unverifiable"`），但目标窗口文本没有变化；通常没有 `input_interrupted`。KWin 6.8 + Cua 0.73.7/0.76.x/0.77.x/0.79.x/0.83.0/0.84.1 上短 ASCII 也可能发生（issue 仍 open；复测结果见 05-verification），属于上游 <https://github.com/trycua/cua/issues/9638>，不是布局拒绝。
 - 与 `foreground_unavailable` 区分：后者通常是 helper/input gate 未加载、目标窗口无效或当前布局没有对应键（尤其 `ei_text` 不经过 gate 时的非 ASCII 文本）；按第 5 节与 [05-verification.md](05-verification.md) 检查。
 - 缓解：关键文本优先用 AT-SPI 语义操作（如 `set_value`）或剪贴板粘贴；必须走前景键盘输入时，每次写入后用 `get_window_state`（或截图/录屏）独立回读并重试/报错，不要只信调用成功；升级 Cua 后按 [05-verification.md](05-verification.md) 回归。
 
@@ -71,7 +71,7 @@ scripts/uninstall-kwin-helper.sh            # 关闭 kwin-capture、卸载 effec
 
 ### Cua Driver 二进制
 
-- 官方 0.83.0 与 `portal-capture` 本地构建并存于 `~/.cua-driver/packages/releases/`，旧 0.79.0、0.77.0、0.76.3 目录保留作历史回滚；通过切换 `~/.cua-driver/packages/current` 符号链接选择（详见 `04-screencast-recording.md`）；`scripts/install-portal-driver.sh --rollback` 可切回官方目录。
+- 官方 0.84.1 与 `portal-capture` 本地构建并存于 `~/.cua-driver/packages/releases/`，旧 0.83.0、0.79.0、0.77.0、0.76.3 目录保留作历史回滚；通过切换 `~/.cua-driver/packages/current` 符号链接选择（详见 `04-screencast-recording.md`）；`scripts/install-portal-driver.sh --rollback` 可切回官方目录。
 - 若完全移除：先确认没有 MCP/daemon 在使用，再删除 `~/.local/bin/cua-driver` 与 `~/.cua-driver`（如果未运行过 `cua-driver connect`，不会改其他 Agent 的配置）。
 
 ### AT-SPI
@@ -84,10 +84,10 @@ gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus \
 ## 备份建议
 
 - 在变更前，将 DSH profile 文件、`~/.config/kwinrc`、`~/.local/share/applications/ai.cua.driver.desktop` 备份到只有你能访问的位置。
-- `~/.cua-driver/packages/` 同时保留官方 0.83.0 与本地 portal-capture 目录（以及历史 0.79.0、0.77.0、0.76.3 目录），可随时切回官方或旧版本目录。
+- `~/.cua-driver/packages/` 同时保留官方 0.84.1 与本地 portal-capture 目录（以及历史 0.83.0、0.79.0、0.77.0、0.76.3 目录），可随时切回官方或旧版本目录。
 - 本仓库不记录任何具体机器的备份目录或时间戳。
 
 ## 上游已知边界
 
 - KWin helper 协议 2 只服务前景窗口定向输入；不支持后台原始输入；`ei_text` 不经门控。
-- KDE/KWin 仍是 Experimental。上游跟踪：<https://github.com/deepseek-ai/deepseek-harness/discussions/15637>（DSH #15637）、<https://github.com/trycua/cua/issues/9617>（Cua #9617，已由 PR #9624 修复并进入 0.76.1+）、<https://github.com/trycua/cua/issues/9618>（Cua #9618，open；0.83.0 官方 Linux 仍缺 `portal-capture`）、<https://github.com/trycua/cua/issues/9638>（Cua #9638，KWin 前景 `type_text` 静默丢失，open）。升级 Cua/KWin 后按 [05-verification.md](05-verification.md) 重新验证，不要假定旧问题已消失。
+- KDE/KWin 仍是 Experimental。上游跟踪：<https://github.com/deepseek-ai/deepseek-harness/discussions/15637>（DSH #15637）、<https://github.com/trycua/cua/issues/9617>（Cua #9617，已由 PR #9624 修复并进入 0.76.1+）、<https://github.com/trycua/cua/issues/9618>（Cua #9618，open；0.84.1 官方 Linux 仍缺 `portal-capture`）、<https://github.com/trycua/cua/issues/9638>（Cua #9638，KWin 前景 `type_text` 静默丢失，open）。升级 Cua/KWin 后按 [05-verification.md](05-verification.md) 重新验证，不要假定旧问题已消失。
