@@ -11,22 +11,22 @@ qdbus6 org.kde.KWin /KWin 2>/dev/null || true
 printf '%s\n' "$WAYLAND_DISPLAY" "$DISPLAY"
 ```
 
-## 1. 安装 Cua Driver 0.84.1（用户级）
+## 1. 安装 Cua Driver 0.85.0（用户级）
 
 ```bash
 # 外网 DNS 受限时使用本地代理；npmmirror 等国内镜像可直连
 export https_proxy=http://127.0.0.1:18080 http_proxy=http://127.0.0.1:18080
 curl -fsSL https://cua.ai/driver/install.sh -o /tmp/cua-install.sh
-CUA_DRIVER_RS_VERSION=0.84.1 bash /tmp/cua-install.sh --no-connect --no-test --no-modify-path
-~/.local/bin/cua-driver --version   # cua-driver 0.84.1
+CUA_DRIVER_RS_VERSION=0.85.0 bash /tmp/cua-install.sh --no-connect --no-test --no-modify-path
+~/.local/bin/cua-driver --version   # cua-driver 0.85.0
 ~/.local/bin/cua-driver kwin-capture on
 ```
 
-- 安装器写入 `~/.cua-driver/packages/releases/0.84.1-x86_64-unknown-linux-gnu/`，并建立 `~/.local/bin/cua-driver` 符号链接。
+- 安装器写入 `~/.cua-driver/packages/releases/0.85.0-x86_64-unknown-linux-gnu/`，并建立 `~/.local/bin/cua-driver` 符号链接。
 - 未运行 `cua-driver connect`：它会修改 Claude Code/Codex/Cursor 配置，本方案只需要 DSH provider。
 - `kwin-capture on` 写 `~/.cua-driver/kwin-window-capture` 与 desktop entry；helper 尚未安装时仍可执行，但前景原始输入不可用。
-- 若需要 `portal-capture` 录制能力，见 `04-screencast-recording.md`；官方 0.84.1 Linux 构建仍不含该 feature（需本地构建）。
-- **0.84.1 MCP 工具面**：裸 `cua-driver mcp` 默认提供 packed 工具面（`apps`/`computer`/`browser`/`recording`）；DSH 组合包 1.1.5 固定 `cua-driver mcp --legacy-mcp` 以保留原有 legacy 工具名。
+- 若需要 `portal-capture` 录制能力，见 `04-screencast-recording.md`；官方 0.85.0 Linux 构建仍不含该 feature（需本地构建）。
+- **0.85.0 MCP 工具面**：裸 `cua-driver mcp` 默认提供 packed 工具面（`apps`/`computer`/`browser`/`recording`）；DSH 组合包 1.1.6 固定 `cua-driver mcp --legacy-mcp` 以保留原有 legacy 工具名。
 
 ## 2. 构建并安装 KWin target helper
 

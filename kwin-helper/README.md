@@ -2,7 +2,7 @@
 
 这里包含 Cua KWin target helper（`cua_kwin_target_helper.so`）的上游源码与重建脚本。
 
-- `upstream/`：trycua/cua tag `cua-driver-rs-v0.84.1` 的 `libs/cua-driver/kwin-target-helper` 源码副本（MIT，见 `upstream/LICENSE.md`；含上游 `tests/`）。0.84.1 相对 0.83.0 有改动：`GetWindows` 每条记录新增 `surface` 字段（客户端表面，含自绘阴影；KWin 客户端阴影元素定位修复 #10046）；协议版本仍为 2，需要按 0.84.1 源码在匹配的 KWin 上重建 helper。
+- `upstream/`：trycua/cua tag `cua-driver-rs-v0.85.0` 的 `libs/cua-driver/kwin-target-helper` 源码副本（MIT，见 `upstream/LICENSE.md`；含上游 `tests/`）。0.85.0 的 helper 源码与 0.84.1 相同（`GetWindows` 每条记录含 `surface` 字段）；协议版本仍为 2，本机 0.84.1 构建的 helper 可直接沿用。
 - `rebuild-kwin-helper.sh`：先比较运行中 KWin、已安装 `kwin` 与 `kwin-devel` 版本，三者不一致时拒绝构建（`--force` 可覆盖）；通过后构建、安装并执行 `cua-driver kwin-capture on`。`--uninstall` 委托上游卸载脚本。
 
 ## 为什么需要它
