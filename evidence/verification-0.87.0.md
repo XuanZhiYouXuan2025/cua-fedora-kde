@@ -1,0 +1,21 @@
+# Cua 0.87.0 升级与回归摘要（2026-12-29，脱敏）
+
+- 环境：Fedora 45 KDE Plasma 6.8.4 / KWin 6.8.4-3.fc45 / Wayland，at-spi2-core 2.62.2，DSH 0.3.0-rc.4。
+- 上游变化：0.87.0 新增 6 项特性与 79 项修复；tag `cua-driver-rs-v0.87.0` → commit `58fd2cf726de3cfae1cba29e0498a2fd97b2bdd1`。关键项：#10421（Linux Wayland 统一为「标准协议 + desktop portal + cua-compositor」三后端，删除 KWin/Sway/GNOME/Hyprland/Niri/Umbriel 专用栈；PR 自述未在真实 GNOME/KDE 上运行）、#10474（KDE 等已验证合成器默认开启 native Wayland）、#10485（官方 Linux 构建启用 portal-capture）、#10563（后台对 Qt line edit/spin box 的 token 输入改为拒绝）、#10269（Firefox/GTK 窗口归入 XWayland）。
+- helper 源码：`libs/cua-driver/kwin-target-helper` 在 0.86.0→0.87.0 无变化（各文件 blob SHA 相同）；0.84.1 构建的 helper（SHA256 `758ddecd…`，协议 2）直接沿用，未重建。
+- 官方二进制：`cua-driver 0.87.0` manifest 为 `portal_capture=true, portal_input=true, wayland_native=true`（#10485）；完整包 SHA256 `2191da762f42c2a311304464a552bf8f375370b53d26602a60aab19828d68d88`、binary 包 SHA256 `80206d5a4573f9f8ed033dcadb5b2ceb35fc0b74bfd3074756f609b5c8bed131`（与发布页一致）；安装的二进制 SHA256 `1f3b26a37d0c28bd5d565d567fce7d645bbc9c8dcb3f534addb1f0f791329d6e`，`health_report` 的 `git_sha` 为空（官方构建未嵌入）。
+- 安装：**不再需要本地 portal-capture 构建**；`packages/current` 直接指向官方 `0.87.0-x86_64-unknown-linux-gnu`；0.86.0 的 portal-capture 目录与更早历史目录保留用于回滚。官方 0.87.0 目录不含 `cua-cursor-theme`，二进制未引用该路径（`strings` 无匹配），agent cursor 正常。
+- 自检：`scripts/post-upgrade-check.sh --strict --recording` PASS（Cua 0.87.0、features 全 true、KWin 6.8.4 == kwin/kwin-devel、helper protocol 2、`health_report: ok`、AT-SPI true、ffmpeg 含 libx264）。
+- 组合包 1.1.8：`dist/local-dsh-cua-driver-linux-1.1.8.tgz`，SHA256 `89c74f3e47e92e7df5fba9bea4f630d905d65f1ddb7b1e914e0e262be3351f80`；`cordis.patch.yml` 仍设置 `CUA_DRIVER_RS_ENABLE_WAYLAND=1` 并固定 `cua-driver mcp --legacy-mcp`；`scripts/ci-check.sh` 与 `scripts/check-versions.sh` PASS。
+- MCP 工具面：裸 `cua-driver mcp` 仍列 3 个 packed 工具（`apps`/`browser`/`computer`）；`--legacy-mcp` 列 **38** 个 legacy 工具（0.86.0 为 41 个）：移除 `get_guide`、`install_extension`、`run_script`、`verify_state`，新增 `hover`。DSH 提供方（0.3.0-rc.4）与其 `dsh-computer-use` 未硬编码引用被移除的工具名。
+- 测试实例：web profile 安装 1.1.8（1.1.7→1.1.8）；`--dump-config` exit 0；临时 Web 启动日志仅 URL 行、无禁用/错误；派生 `cua-driver mcp --legacy-mcp` 子进程，exe 指向官方 0.87.0 目录；验证后已停止。
+- 主力实例：`plugin_manager install_bundle` 返回 `application: applied`、`version: 1.1.8`、`warnings: []`；旧 MCP 子进程（0.86.0）未被热装替换，SIGTERM 后由 MCP client 自动重连到 0.87.0（exe 指向官方 0.87.0 目录）；`health_report` overall ok、`build.version=0.87.0`、`exe_sha256=1f3b26a3…`；Web 进程未重启；`list_windows` 正常，可见窗口 `get_window_state` 返回有效截图（`screenshot_frame_valid=true`）。
+- 升级前在测试实例的先行验证（隔离 daemon，默认 native Wayland，未设 `CUA_DRIVER_RS_ENABLE_WAYLAND`）：
+  - `bring_to_front` 对 KWrite、KCalc 均成功；前景坐标 `click` 走 `wayland_activate`、`effect: unverifiable`，**未出现 `window_position_unproven`**；PR #10421 所述「KDE 失去精确窗口捕获、bring_to_front 与窗口级前景输入」在本机未复现。
+  - **#9638 未回退**：KCalc 置前、KWrite 非活动时 foreground `type_text` 发送 `S1-`–`S4-`、`T1-`、`U1-`–`U4-` 共 **9/9** 写入，全部 `effect: confirmed` 并附 `value_readback`；无 token 的前景输入走 libei（`route: global_input`）同样写入。
+  - 带 `element_token` 的 `type_text` 改走 targeted AT-SPI（`route: accessibility`），前台/后台对编辑区均成功；`set_value` 成功并读回匹配。
+  - 后台对 Qt line edit（KWrite 查找框）`type_text` → `background_unavailable`、`set_value` → `set_value_unavailable`（#10563）；前台可用。
+  - 录制回归：`start_recording(record_video:true)` / `stop_recording` 成功；H.264、2880×1800、`yuv420p`、10 fps、79 帧、7.9s，`ffmpeg -f null -` 解码通过；原始录像已删除，不随仓库分发。
+  - 与 0.86.0 一致：`set_window_frame` 在 KWin 上不可用（无协议）；后台 `click`/`scroll` 为 `background_unavailable`；`hover` 为 0.87.0 新增，后台仅移动 agent cursor、应用看不到 hover。
+- 未验证：主力实例上未重跑 #9638 前景文本回读与录制回归（同版本已在测试实例验证）；0.86.0 的 Qt line edit 后台输入对照未取得（测试窗口在对照阶段已关闭）。
+- 临时 KWrite/KCalc、隔离 daemon、临时文件与录像均已清理；未读取 `~/.config/cua-driver/screencast-video.token`。
