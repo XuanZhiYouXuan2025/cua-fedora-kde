@@ -14,10 +14,10 @@
 - helper 源码：0.87.0→0.91.0 的 `libs/cua-driver/kwin-target-helper` 主文件 blob 相同（CMakeLists.txt、README.md、cmake、install.sh、kwin_target_helper.cpp、kwin_target_helper.json、steamos.sh），仅上游 `tests/` 目录 blob 不同；不重建 helper，沿用 0.84.1 构建（protocol 2）。
 - 完整性：完整包 `cua-driver-rs-0.91.0-linux-x86_64.tar.gz` SHA256 `831eef4954583cc021f07048348e223324fe1d540ef565937258dea891f1eaeb`（与发布页一致）；安装的二进制 SHA256 `f2c1ce5142e3e00803adfd1ec784165898d08dc90c08f8373c6cd6fcb4ffb64a`；`manifest` features 全 true。
 
-## 测试实例先验（Inst-01-test，主力未动）
+## 测试实例先验（测试实例，主力未动）
 
 - 临时验证组合包 1.1.9-verify.1（`cordis.patch.yml` 指向 0.91.0 绝对路径）安装到测试实例 web profile；组合包依赖从 1.1.8 变为 1.1.9-verify.1。
-- `--dump-config` exit 0；临时 Web（`--port 0 --no-open`，端口 37349）派生 `cua-driver mcp --legacy-mcp` 子进程，`/proc/<pid>/exe` 指向 `0.91.0-x86_64-unknown-linux-gnu/cua-driver`，父进程为测试 Web。
+- `--dump-config` exit 0；临时 Web（`--port 0 --no-open`）派生 `cua-driver mcp --legacy-mcp` 子进程，`/proc/<pid>/exe` 指向 `0.91.0-x86_64-unknown-linux-gnu/cua-driver`，父进程为测试 Web。
 - 验证后停止临时 Web 与隔离 daemon，测试 profile 改装正式 `dist/local-dsh-cua-driver-linux-1.1.9.tgz`（`--dump-config` exit 0，`exec "$HOME/.local/bin/cua-driver" mcp --legacy-mcp`）。
 - 隔离 daemon（0.91.0，`CUA_DRIVER_RS_ENABLE_WAYLAND=1`）：
   - `health_report`：`overall: ok`、`build.version=0.91.0`、`exe_sha256=f2c1ce5142e3e00803adfd1ec784165898d08dc90c08f8373c6cd6fcb4ffb64a`、`git_sha` 为空；仅 Linux 不适用的 bundle/TCC 检查为 skip。
@@ -59,7 +59,7 @@
 
 ## 回滚点
 
-- 备份：`~/.dsh-root/backup/Inst-01/20270101-015409-cua-0910/`（主力与测试 web profile 五件、Cua 状态、desktop entry、kwinrc、helper 0.84.1、仓库与工作区 HEAD）。
+- 备份：升级前已在本机备份主力与测试 web profile 五件、Cua 状态（`current` 指向、版本、manifest、releases 列表、二进制 SHA256）、desktop entry、kwinrc、helper 0.84.1 与仓库/工作区 HEAD（具体备份目录/时间戳不随仓库记录）。
 - Cua：`~/.cua-driver/packages/current` 切回 `releases/0.87.0-x86_64-unknown-linux-gnu`，再 SIGTERM 当前 MCP 子进程触发自动重连。
 - 组合包：主力与测试 profile 恢复备份五件或重装 `dist/local-dsh-cua-driver-linux-1.1.8.tgz`。
 - 适配仓库：`git revert <本次提交>`；工作区：`git revert <本次提交>`。
