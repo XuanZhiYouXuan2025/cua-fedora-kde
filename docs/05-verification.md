@@ -1,15 +1,15 @@
 # 05 · 验证记录（脱敏摘要）
 
-- 验证环境：Fedora 45 KDE Plasma 6.8.4，KWin 6.8.4-3.fc45，Wayland（XWayland 兼容），at-spi2-core 2.62.2，DSH 0.3.0-rc.2（组合包 1.0.3 初始验证）、DSH 0.3.0-rc.3（组合包 1.0.4 复验，2026-12-16）、DSH 0.3.0-rc.4（组合包 1.1.1 复验，2026-12-17）、Cua 0.77.0 + KWin 6.8.4-3（组合包 1.1.2 复验，2026-12-19）、Cua 0.79.0（组合包 1.1.3 复验，2026-12-20）、Cua 0.83.0（组合包 1.1.4 复验，2026-12-22）、Cua 0.84.1（组合包 1.1.5 复验，2026-12-23）、Cua 0.85.0（组合包 1.1.6 复验，2026-12-24）、Cua 0.86.0（组合包 1.1.7 复验，2026-12-26）与 Cua 0.87.0（组合包 1.1.8 复验，2026-12-29）。
+- 验证环境：Fedora 45 KDE Plasma 6.8.4，KWin 6.8.4-3.fc45，Wayland（XWayland 兼容），at-spi2-core 2.62.2，DSH 0.3.0-rc.2（组合包 1.0.3 初始验证）、DSH 0.3.0-rc.3（组合包 1.0.4 复验，2026-12-16）、DSH 0.3.0-rc.4（组合包 1.1.1 复验，2026-12-17）、Cua 0.77.0 + KWin 6.8.4-3（组合包 1.1.2 复验，2026-12-19）、Cua 0.79.0（组合包 1.1.3 复验，2026-12-20）、Cua 0.83.0（组合包 1.1.4 复验，2026-12-22）、Cua 0.84.1（组合包 1.1.5 复验，2026-12-23）、Cua 0.85.0（组合包 1.1.6 复验，2026-12-24）、Cua 0.86.0（组合包 1.1.7 复验，2026-12-26）Cua 0.87.0（组合包 1.1.8 复验，2026-12-29）与 Cua 0.91.0（组合包 1.1.9 复验，2027-01-01）。
 - 本仓库只保留不含账户、路径或原始桌面画面的验证摘要；`evidence/` 下的文件为脱敏后的结果。
 
 ## 2026-12-16 Cua 0.76.3 预验证（历史基线）
 
-- 历史基线（0.76.3 阶段）：Cua Driver **0.76.3**（tag `cua-driver-rs-v0.76.3`，commit `c41cbc0c629bcf7eafea959a6ed4919b9717eecf`）、DSH 0.3.0-rc.4、provider 0.3.0-rc.4、组合包 **1.1.1**。当前基线由 `versions.env` 定义：Cua Driver **0.87.0**（tag `cua-driver-rs-v0.87.0`，commit `58fd2cf726de3cfae1cba29e0498a2fd97b2bdd1`）、DSH 0.3.0-rc.4、provider 0.3.0-rc.4、组合包 **1.1.8**。
+- 历史基线（0.76.3 阶段）：Cua Driver **0.76.3**（tag `cua-driver-rs-v0.76.3`，commit `c41cbc0c629bcf7eafea959a6ed4919b9717eecf`）、DSH 0.3.0-rc.4、provider 0.3.0-rc.4、组合包 **1.1.1**。当前基线由 `versions.env` 定义：Cua Driver **0.91.0**（tag `cua-driver-rs-v0.91.0`，commit `cb5bef92c6c4c0acaa693a6ba6b2247d16a0f5c0`）、DSH 0.3.0-rc.4、provider 0.3.0-rc.4、组合包 **1.1.9**。
 - 临时解压官方 0.76.3 Linux binary 验证 `manifest`：`wayland_native=true, portal_input=true, portal_capture=false`（官方 Linux 仍缺录制 feature，#9618 open）。
 - AT-SPI 预验证：把 `org.a11y.Status.IsEnabled` 先置 `false`，在未设置 `CUA_DRIVER_RS_A11Y_ADVERTISE_MODE`、未执行 gdbus 置位的条件下启动临时隔离 0.76.3 daemon；daemon 将 `IsEnabled` 自动置回 `true`，`health_report: overall ok`（PR #9624/#9617 修复验证）。测试后已停止 daemon 并清理临时目录。
 - helper 源码对比：0.76.3 与 0.73.7 的 `kwin_target_helper.cpp` 内容相同；0.77.0 与 0.76.3 的 C++、CMake、README 内容相同，仅 `tests/driver_test.py` 改为 `cua-driver mcp --legacy-mcp`。helper protocol 仍为 2。
-- 组合包：当前 `dist/local-dsh-cua-driver-linux-1.1.8.tgz` + SHA256；`cordis.patch.yml` 移除 `is_enabled_only` 与 gdbus 置位，并固定 `mcp --legacy-mcp`；`scripts/check-versions.sh` 校验通过。
+- 组合包：当前 `dist/local-dsh-cua-driver-linux-1.1.9.tgz` + SHA256；`cordis.patch.yml` 移除 `is_enabled_only` 与 gdbus 置位，并固定 `mcp --legacy-mcp`；`scripts/check-versions.sh` 校验通过。
 - 0.76.3 完整真实桌面/录制回归（含 KCalc、#9638 回读、录制）已在升级后的主机执行，见下节“实际迁移与回归”。
 
 ## 2026-12-16 0.76.3 实际迁移与回归（已完成）
@@ -121,6 +121,19 @@
 - 未验证：主力实例上未重跑 #9638 前景文本回读与录制回归（同版本已在测试实例验证）；0.86.0 的 Qt line edit 后台输入对照未取得。
 - 详细脱敏结果见 [evidence/verification-0.87.0.md](../evidence/verification-0.87.0.md)。
 
+## 2027-01-01 Cua 0.91.0 升级与回归（组合包 1.1.9）
+
+- 上游变化：0.88.0（4 项特性、21 项修复；#10628 精简为 clap CLI + daemon shell、#10683 Linux 元素暴露键盘焦点、#10854 drag 多点多段路径、#10931 session pointer holds/native crops/Chrome snapshots）、0.89.0（2 项特性、9 项修复；#11314 统一显示原语与多显示器、#11346 CaptureFilter/ExcludedAppsPolicy/active_context/screen_lock）、0.90.0（#11439 默认与偏好应用发现）、0.91.0（2 项特性、10 项修复；#11517 安全提示可关闭、#11548 原生浏览器标签检查与默认浏览器 URL 启动、#11522 screen-lock 准入遵循 locked_input）。tag `cua-driver-rs-v0.91.0` → commit `cb5bef92c6c4c0acaa693a6ba6b2247d16a0f5c0`。
+- helper 源码：0.87.0→0.91.0 的 `kwin-target-helper` 主文件 blob 相同（仅上游 `tests/` 目录 blob 不同）；0.84.1 构建的 helper 沿用，未重建。
+- 官方 0.91.0 Linux 二进制：完整包 SHA256 `831eef4954583cc021f07048348e223324fe1d540ef565937258dea891f1eaeb`（与发布页一致）；二进制 SHA256 `f2c1ce5142e3e00803adfd1ec784165898d08dc90c08f8373c6cd6fcb4ffb64a`；manifest `portal_capture=true, portal_input=true, wayland_native=true`。
+- 测试实例（主力未动）：临时验证组合包 1.1.9-verify.1（cordis 指向 0.91.0 绝对路径）安装到 Inst-01-test web profile；`--dump-config` exit 0；临时 Web（`--port 0 --no-open`）派生 `cua-driver mcp --legacy-mcp`，exe 指向官方 0.91.0 目录；验证后已停止并改装正式 1.1.9 tgz。
+- 隔离 daemon（0.91.0，`CUA_DRIVER_RS_ENABLE_WAYLAND=1`）：`health_report: overall ok`、`build.version=0.91.0`、`exe_sha256=f2c1ce51…`、`git_sha` 为空；`list_windows` 返回 5 个窗口；可见 Firefox 窗口 `get_window_state` 返回 `screenshot_frame_valid=true`（250 个元素）；`screen_lock` 返回 `unlocked`；`bring_to_front` 成功（`activated=true`、`exact_window_effect.verified=true`）；`active_context` 在本机返回各字段为 null（记录为观察，不影响窗口操作）。
+- 前景文本回归（#9638）：新建 KWrite 临时文件；Firefox 置前后（KWrite 非活动、z 低于 Firefox），foreground `type_text` 依次发送 `CUA0910-S1-`–`CUA0910-S4-` 共 4 个 token，全部 `effect: confirmed`、`route: global_input`，`get_window_state` 回读 4/4 写入（`value` 为四个 token 顺序拼接）。临时 KWrite 与文件已清理。
+- 工具面：`--legacy-mcp` 为 **42** 个 legacy 工具（0.87.0 为 38 个）：新增 `active_context`、`browser_window_tabs`、`screen_lock`、`select_browser_tab`；`drag` 描述更新为支持多点多段 `path`；无工具移除。
+- 主力切换：`current` 原子切到 `releases/0.91.0-x86_64-unknown-linux-gnu`；`plugin_manager install_bundle` 返回 `application: applied`（`version: 1.1.9`、`warnings: []`）；旧 MCP 子进程（0.87.0）SIGTERM 后由 MCP client 自动重连到新子进程（exe 指向官方 0.91.0 目录），Web 进程未重启。主力 MCP `health_report` 为 `cua-driver 0.91.0 — ok`；`list_windows` 返回 5 个窗口；可见 Firefox 窗口 `get_window_state` 返回 `screenshot_frame_valid=true`（250 个元素，1081×801）；`screen_lock` 返回 `unlocked`；`scripts/post-upgrade-check.sh --strict --recording` PASS（0.91.0、features 全 true、KWin 6.8.4 与 kwin/kwin-devel 一致、helper protocol 2、`health_report: ok`、AT-SPI true、ffmpeg 含 libx264）。
+- 未重跑：实际 ScreenCast 录制回归与后台 Qt 输入对照（0.87.0 已记录），本次仅确认 manifest 的 `portal_capture=true` 与 ffmpeg 含 libx264（`post-upgrade-check.sh --strict --recording`）。
+- 详细脱敏结果见 [evidence/verification-0.91.0.md](../evidence/verification-0.91.0.md)。
+
 ## 基础诊断
 
 ```bash
@@ -163,13 +176,13 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 - 录制 14.7 秒后 `cua-driver recording stop`；`ffprobe -count_frames`：`h264`、`2880×1800`、`yuv420p`、`10/1` fps、`147` 帧、时长 `14.7s`；`ffmpeg -f null -` 完整解码通过（`decode_ok`）。
 - 录制产物与原始桌面截图仅用于本地验证，不随仓库分发；仓库只保存不含画面内容的元数据（见 `evidence/`）。
 
-## 上游未决问题与已知回归（截至 2026-12-29）
+## 上游未决问题与已知回归（截至 2027-01-01）
 
 | 上游条目 | 状态 | 对本仓库的影响 / 处理 |
 |---|---|---|
 | Cua #9617 + PR #9624 | 已修复并关闭；**0.76.1+ 已包含** | 0.76.3 + 组合包 1.1.0 已移除 `is_enabled_only`/gdbus workaround（临时 0.76.3 验证通过）；旧 0.73.7 继续用组合包 1.0.4 |
 | Cua #9618 | open（0.87.0 起官方已提供） | 官方 0.76.3/0.77.0/0.79.0/0.83.0/0.84.1/0.85.0/0.86.0 Linux 二进制仍缺 `portal-capture`（实测 `portal_capture=false`）；**0.87.0 官方构建已启用 `portal-capture`（#10485），本机自 0.87.0 起直接使用官方构建** |
-| Cua #9638 | 已修复并在 0.86.0 验证 | KWin 下 `delivery_mode: foreground` 的 `type_text` 可能返回成功但静默丢失短 ASCII 文本；0.76.3、0.77.0、0.79.0、0.83.0、0.84.1 与 0.85.0 上均复现（0.77.0 两轮 3/4 与 2/4，第二轮让出屏幕并关闭鼠标、直接经主力 MCP；0.79.0 KWrite 刚聚焦 4/4、KCalc 置前后 2/4；0.83.0 KWrite 非活动时 0/4、`bring_to_front` 后 4/4；0.84.1 与 0.85.0 见下方对应段落）；上游 2026-12-23 由 PR #10238（commit `4eeb48a`）修复并关闭为 completed，修复位于 0.85.1 tag、不在 0.85.0，自 0.86.0 起包含（源码含 `kwin_input_ready.rs`）；**本机 2026-12-26 在 0.86.0 复测：KWrite 非活动时 9/9 写入、`effect: confirmed` 带 value_readback，修复验证通过（见下方 2026-12-26 段落）；2026-12-29 在 0.87.0 复测同样 9/9，未回退**；未确认编辑区焦点时仍应先确认焦点，关键文本建议语义路径/剪贴板或每次独立回读；不要以调用成功作为证明 |
+| Cua #9638 | 已修复并在 0.86.0 验证 | KWin 下 `delivery_mode: foreground` 的 `type_text` 可能返回成功但静默丢失短 ASCII 文本；0.76.3、0.77.0、0.79.0、0.83.0、0.84.1 与 0.85.0 上均复现（0.77.0 两轮 3/4 与 2/4，第二轮让出屏幕并关闭鼠标、直接经主力 MCP；0.79.0 KWrite 刚聚焦 4/4、KCalc 置前后 2/4；0.83.0 KWrite 非活动时 0/4、`bring_to_front` 后 4/4；0.84.1 与 0.85.0 见下方对应段落）；上游 2026-12-23 由 PR #10238（commit `4eeb48a`）修复并关闭为 completed，修复位于 0.85.1 tag、不在 0.85.0，自 0.86.0 起包含（源码含 `kwin_input_ready.rs`）；**本机 2026-12-26 在 0.86.0 复测：KWrite 非活动时 9/9 写入、`effect: confirmed` 带 value_readback，修复验证通过（见下方 2026-12-26 段落）；2026-12-29 在 0.87.0 复测同样 9/9；2027-01-01 在 0.91.0 复测 KWrite 非活动 4/4、`effect: confirmed` 带 `value_readback`，未回退**；未确认编辑区焦点时仍应先确认焦点，关键文本建议语义路径/剪贴板或每次独立回读；不要以调用成功作为证明 |
 | DSH #15637 | 社区讨论，无官方结论 | KDE Wayland 方案上下文与实测记录 |
 
 ## 升级后快速自检
@@ -196,6 +209,6 @@ gdbus call --session --dest org.cua.KWinTarget --object-path /org/cua/KWinTarget
 
 ## 复现注意
 
-- 组合包版本 **1.1.8**（DSH 0.3.0-rc.4 + Cua 0.87.0，固定 `mcp --legacy-mcp`；旧 1.1.7 用于 Cua 0.86.0；旧 1.1.6 用于 Cua 0.85.0；旧 1.1.5 用于 Cua 0.84.1；旧 1.1.4 用于 Cua 0.83.0；旧 1.1.3 用于 Cua 0.79.0；旧 1.1.2 用于 Cua 0.77.0；旧 1.1.1 用于 Cua 0.76.3；旧 1.1.0 用于 DSH 0.3.0-rc.3；**旧 1.0.4 用于 Cua 0.73.7**；1.0.3 用于 DSH 0.3.0-rc.2）；profile 的 `file:` 依赖必须指向 tarball 的持久路径。
+- 组合包版本 **1.1.9**（DSH 0.3.0-rc.4 + Cua 0.91.0，固定 `mcp --legacy-mcp`；旧 1.1.8 用于 Cua 0.87.0；旧 1.1.7 用于 Cua 0.86.0；旧 1.1.6 用于 Cua 0.85.0；旧 1.1.5 用于 Cua 0.84.1；旧 1.1.4 用于 Cua 0.83.0；旧 1.1.3 用于 Cua 0.79.0；旧 1.1.2 用于 Cua 0.77.0；旧 1.1.1 用于 Cua 0.76.3；旧 1.1.0 用于 DSH 0.3.0-rc.3；**旧 1.0.4 用于 Cua 0.73.7**；1.0.3 用于 DSH 0.3.0-rc.2）；profile 的 `file:` 依赖必须指向 tarball 的持久路径。
 - 当前已知限制与上游链接集中列在 README 的“上游跟踪”和本文件的“上游未决问题与已知回归”；升级后不要沿用旧结论，请重新自检。
 - 所有截图和验证输出只用于确认功能，不应包含个人桌面或其他应用内容。
